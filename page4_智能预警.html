@@ -1,0 +1,279 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能预警系统 - 泉州发展集团股权监管平台</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --sidebar-bg: #2b2f3a;
+            --sidebar-text: #bfcbd9;
+            --primary: #409EFF;
+            --danger: #F56C6C;
+            --warning: #E6A23C;
+            --success: #67C23A;
+            --info: #909399;
+            --body-bg: #f2f3f8;
+            --text-main: #333;
+            --text-regular: #606266;
+            --text-secondary: #909399;
+            --border: #ebeef5;
+        }
+        body { display: flex; height: 100vh; overflow: hidden; background: var(--body-bg); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        a { text-decoration: none; color: inherit; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; } ::-webkit-scrollbar-thumb { background: #c0c4cc; border-radius: 3px; }
+        .sidebar { width: 220px; background: var(--sidebar-bg); height: 100%; flex-shrink: 0; overflow-y: auto; }
+        .sidebar-logo { height: 60px; display: flex; align-items: center; padding: 0 20px; border-bottom: 1px solid #1f2229; }
+        .sidebar-logo .logo-icon { background: #e6a23c; color: #fff; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 18px; border-radius: 4px; margin-right: 10px; }
+        .sidebar-logo span { color: #fff; font-size: 15px; font-weight: bold; letter-spacing: 1px; }
+        .menu-item { padding: 14px 20px; color: var(--sidebar-text); display: flex; align-items: center; cursor: pointer; font-size: 14px; transition: background .2s; }
+        .menu-item.sub { padding-left: 45px; background: #1f2229; }
+        .menu-item i.icon { margin-right: 12px; width: 16px; text-align: center; font-size: 15px; }
+        .menu-item i.arrow { margin-left: auto; font-size: 12px; }
+        .menu-item:hover { background: #263445; }
+        .menu-item.active { background: #eaf3ff; color: var(--primary); border-left: 4px solid var(--primary); }
+        .menu-item.active i { color: var(--primary); }
+        .menu-item.open { background: #263445; }
+        .main-wrapper { flex: 1; display: flex; flex-direction: column; min-width: 0; height: 100%; }
+        .header { height: 50px; background: #fff; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; flex-shrink: 0; }
+        .header-left { display: flex; align-items: center; gap: 15px; }
+        .header-right { display: flex; align-items: center; gap: 15px; }
+        .bi-btn { border: 1px solid #e6a23c; color: #e6a23c; background: transparent; padding: 4px 14px; border-radius: 15px; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+        .user-info { display: flex; align-items: center; gap: 8px; font-size: 12px; border-left: 1px solid #eee; padding-left: 15px; }
+        .avatar { width: 28px; height: 28px; background: #e0e0e0; border-radius: 4px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+        .tags-view { height: 34px; background: #fff; border-bottom: 1px solid #d8dce5; box-shadow: 0 1px 3px rgba(0,0,0,.05); display: flex; align-items: center; padding: 0 15px; gap: 8px; flex-shrink: 0; }
+        .tag { display: inline-flex; align-items: center; height: 26px; border: 1px solid #d8dce5; color: #495060; background: #fff; padding: 0 8px; font-size: 12px; border-radius: 2px; cursor: pointer; gap: 4px; }
+        .tag.active { background-color: #409EFF; color: #fff; border-color: #409EFF; }
+        .tag.active::before { content: ''; background: #fff; display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 4px; }
+        .app-main { padding: 15px 20px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; }
+        .card { background: #fff; border-radius: 4px; border: 1px solid var(--border); }
+        .btn { border: 1px solid #dcdfe6; height: 32px; padding: 0 14px; border-radius: 4px; background: #fff; cursor: pointer; font-size: 13px; transition: all .2s; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+        .btn:hover { color: var(--primary); border-color: #c6e2ff; background: #ecf5ff; }
+        .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .btn-primary:hover { background: #66b1ff; border-color: #66b1ff; color: #fff; }
+        .btn-success { background: var(--success); color: #fff; border-color: var(--success); }
+        .btn-warning { background: var(--warning); color: #fff; border-color: var(--warning); }
+        .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+        .btn-sm { height: 28px; padding: 0 10px; font-size: 12px; }
+        
+        .stat-banner { display: flex; gap: 15px; }
+        .stat-card { flex: 1; background: #fff; border-radius: 10px; padding: 20px; display: flex; align-items: center; position: relative; overflow: hidden; border: 1px solid #ebeef5; box-shadow: 0 4px 20px rgba(0,0,0,0.03); transition: all 0.3s; cursor: pointer; }
+        .stat-card:hover { transform: translateY(-4px); box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+        .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; opacity: 0; transition: opacity .3s; }
+        .stat-card:hover::before { opacity: 1; }
+        .stat-icon-wrapper { flex-shrink: 0; width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; margin-right: 16px; }
+        .stat-info { flex: 1; }
+        .stat-info .st { font-size: 13px; color: var(--text-secondary); margin-bottom: 6px; font-weight: 500; }
+        .stat-info .sv { font-size: 28px; font-weight: bold; line-height: 1; }
+        .stat-card.danger .stat-icon-wrapper { background: linear-gradient(135deg, #fef0f0, #fde2e2); color: #f56c6c; }
+        .stat-card.danger:hover::before { background: linear-gradient(90deg, #f56c6c, #fbc4c4); }
+        .stat-card.warning .stat-icon-wrapper { background: linear-gradient(135deg, #fdf6ec, #faecd8); color: #e6a23c; }
+        .stat-card.warning:hover::before { background: linear-gradient(90deg, #e6a23c, #f3d19e); }
+        .stat-card.primary .stat-icon-wrapper { background: linear-gradient(135deg, #ecf5ff, #d9ecff); color: #409eff; }
+        .stat-card.primary:hover::before { background: linear-gradient(90deg, #409eff, #66b1ff); }
+        .stat-card.success .stat-icon-wrapper { background: linear-gradient(135deg, #f0f9eb, #e1f3d8); color: #67c23a; }
+        .stat-card.success:hover::before { background: linear-gradient(90deg, #67c23a, #95d475); }
+        
+        .el-tag { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+        .el-tag.danger { background: #fef0f0; color: #f56c6c; border: 1px solid #fde2e2; }
+        .el-tag.warning { background: #fdf6ec; color: #e6a23c; border: 1px solid #faecd8; }
+        .el-tag.info { background: #f4f4f5; color: #909399; border: 1px solid #e9e9eb; }
+        .el-tag.primary { background: #ecf5ff; color: #409eff; border: 1px solid #d9ecff; }
+        
+        .custom-tabs { display: flex; padding: 0 20px; background: #fff; border-bottom: 1px solid var(--border); padding-top: 10px; border-radius: 4px 4px 0 0; }
+        .custom-tab { padding: 10px 20px; font-size: 14px; cursor: pointer; border-bottom: 2px solid transparent; color: #606266; margin-bottom: -1px; }
+        .custom-tab.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: bold; }
+        
+        .alert-card { background: #fff; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 15px; position: relative; display: flex; flex-direction: column; overflow: hidden; transition: all 0.2s; }
+        .alert-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+        .alert-card.l1 { border-left: 4px solid var(--danger); }
+        .alert-card.l2 { border-left: 4px solid var(--warning); }
+        .alert-card.l3 { border-left: 4px solid var(--primary); }
+        .alert-card.l4 { border-left: 4px solid var(--info); }
+        
+        .ac-header { padding: 15px 20px; border-bottom: 1px dashed #ebeef5; display: flex; align-items: center; gap: 10px; }
+        .ac-title { font-weight: bold; font-size: 15px; color: #333; }
+        .ac-enterprise { color: var(--primary); font-size: 14px; cursor: pointer; margin-left: auto; text-decoration: underline; text-underline-offset: 4px; }
+        
+        .ac-body { padding: 15px 20px; display: flex; flex-direction: column; gap: 10px; }
+        .ac-desc { font-size: 14px; color: #444; background: #fafafa; padding: 10px 15px; border-radius: 4px; border-left: 3px solid #dcdfe6; }
+        
+        .ac-meta { display: flex; flex-wrap: wrap; gap: 20px; font-size: 13px; color: #606266; }
+        .ac-meta-item strong { color: #333; font-weight: 500; }
+        
+        .ac-footer { padding: 12px 20px; background: #fafafa; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #ebeef5; }
+        .push-tags span { display: inline-flex; align-items: center; background: #e1f3d8; color: #67c23a; padding: 2px 6px; border-radius: 3px; font-size: 12px; margin-right: 5px; }
+        
+        .ac-actions { display: flex; gap: 10px; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <!-- Sidebar content same as others -->
+        <div class="sidebar-logo">
+            <div class="logo-icon">Z</div>
+            <span>泉州发展集团</span>
+        </div>
+        <div class="menu-item open">
+            <i class="fa-solid fa-landmark icon"></i> 股权监管平台
+            <i class="fa-solid fa-angle-down arrow"></i>
+        </div>
+        <a href="index.html" class="menu-item sub">
+            <i class="fa-solid fa-sitemap icon"></i> 权属企业总览
+        </a>
+        <a href="page2_企业信息.html" class="menu-item sub">
+            <i class="fa-solid fa-building icon"></i> 企业信息同步
+        </a>
+        <a href="page3_股权监控.html" class="menu-item sub">
+            <i class="fa-solid fa-chart-line icon"></i> 股权变动监控
+        </a>
+        <a href="page4_智能预警.html" class="menu-item sub active">
+            <i class="fa-solid fa-bell icon"></i> 智能预警系统
+        </a>
+        <a href="page5_股权穿透.html" class="menu-item sub">
+            <i class="fa-solid fa-project-diagram icon"></i> 股权穿透可视化
+        </a>
+        <a href="page6_合规扫描.html" class="menu-item sub">
+            <i class="fa-solid fa-shield-halved icon"></i> 合规风险扫描
+        </a>
+        <a href="page7_月度报告.html" class="menu-item sub">
+            <i class="fa-solid fa-file-lines icon"></i> 月度报告中心
+        </a>
+    </div>
+
+    <div class="main-wrapper">
+        <div class="header">
+            <div class="header-left">
+                <span style="font-size:13px;color:#606266">
+                    <i class="fa-solid fa-angle-right" style="margin:0 8px;color:#ccc"></i> 
+                    股权监管平台 
+                    <i class="fa-solid fa-angle-right" style="margin:0 8px;color:#ccc"></i> 
+                    <b>智能预警系统</b>
+                </span>
+            </div>
+            <div class="header-right">
+                <button class="bi-btn">
+                    <i class="fa-solid fa-chart-pie"></i> 进入BI驾驶舱
+                </button>
+                <div class="user-info">
+                    <div class="avatar">
+                        <i class="fa-solid fa-user" style="padding:6px;color:#aaa"></i>
+                    </div>
+                    <div>
+                        <div style="font-weight:600;color:#333">系统管理员</div>
+                        <div style="color:#aaa;font-size:10px">泉州发展集团投资部</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tags-view">
+            <span class="tag"><i class="fa-solid fa-house" style="font-size:10px"></i> 首页</span>
+            <span class="tag active">智能预警系统</span>
+        </div>
+
+        <div class="app-main">
+            <div class="stat-banner">
+                <div class="stat-card danger">
+                    <div class="stat-icon-wrapper"><i class="fa-solid fa-radiation"></i></div>
+                    <div class="stat-info">
+                        <div class="st">一级紧急</div>
+                        <div class="sv">2</div>
+                    </div>
+                </div>
+                <div class="stat-card warning">
+                    <div class="stat-icon-wrapper"><i class="fa-solid fa- Triangle-exclamation"></i></div>
+                    <div class="stat-info">
+                        <div class="st">二级重要</div>
+                        <div class="sv">5</div>
+                    </div>
+                </div>
+                <div class="stat-card primary">
+                    <div class="stat-icon-wrapper"><i class="fa-solid fa-eye"></i></div>
+                    <div class="stat-info">
+                        <div class="st">三级关注</div>
+                        <div class="sv">8</div>
+                    </div>
+                </div>
+                <div class="stat-card success">
+                    <div class="stat-icon-wrapper"><i class="fa-solid fa-check-double"></i></div>
+                    <div class="stat-info">
+                        <div class="st">累计处理</div>
+                        <div class="sv">38</div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; flex:1">
+                <div class="custom-tabs">
+                    <div class="custom-tab active">待处理预警 (15)</div>
+                    <div class="custom-tab">处理中 (3)</div>
+                    <div class="custom-tab">已完成</div>
+                    <div class="custom-tab" style="margin-left:auto"><i class="fa-solid fa-gear"></i> 预警规则配置</div>
+                </div>
+                
+                <div style="padding: 15px 0;" id="alertList">
+                    <!-- JS generated cards here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const alerts = [
+            { id: 1, level: 'L1', levelText: '紧急', class: 'l1', tag: 'danger', title: '股东退出预警', enterprise: '泉州市商业保理有限责任公司', desc: '林某某持股15%已退出，出现非集团体系内人员入股', time: '2026-04-03 14:30', deadline: '24小时内', targets: '纪检组、审计部、分管领导', channels: ['钉钉','短信','邮件'], status: 'pending' },
+            { id: 2, level: 'L1', levelText: '紧急', class: 'l1', tag: 'danger', title: '异常入股预警', enterprise: '泉州市创新投资发展合伙企业', desc: '出现疑似关联方"某某投资公司"入伙，持股比例25%', time: '2026-04-15 10:20', deadline: '24小时内', targets: '纪检组、审计部', channels: ['钉钉','短信','邮件'], status: 'pending' },
+            { id: 3, level: 'L2', levelText: '重要', class: 'l2', tag: 'warning', title: '持股比例下降', enterprise: '泉州市产业投资发展有限公司', desc: '泉州发展集团持股比例由60%降至45%，下降15个百分点', time: '2026-04-12 09:15', deadline: '3个工作日', targets: '投资管理部、风控部', channels: ['钉钉','邮件'], status: 'processing' },
+            { id: 4, level: 'L2', levelText: '重要', class: 'l2', tag: 'warning', title: '注册资本重大变更', enterprise: '福建省五建建设集团有限公司', desc: '注册资本由20000万元增至30000万元，增幅50%', time: '2026-04-10 16:00', deadline: '3个工作日', targets: '投资管理部', channels: ['钉钉','邮件'], status: 'done' },
+            { id: 5, level: 'L3', levelText: '关注', class: 'l3', tag: 'primary', title: '认缴转实缴', enterprise: '泉州国贸集团有限公司', desc: '实缴金额由30000万元增至50000万元', time: '2026-04-10 11:30', deadline: '5个工作日', targets: '项目经理', channels: ['钉钉'], status: 'done' },
+            { id: 6, level: 'L4', levelText: '常规', class: 'l4', tag: 'info', title: '法定代表人变更', enterprise: '泉州市国投资产管理有限公司', desc: '法人由王旧任变更为李新任', time: '2026-04-05 15:45', deadline: '月报归档', targets: '—', channels: [], status: 'archived' },
+        ];
+
+        const container = document.getElementById('alertList');
+        
+        // Read dynamically dispatched alerts from Page 3
+        const pushedAlerts = JSON.parse(localStorage.getItem('pushedAlerts') || '[]');
+        const allAlerts = [...pushedAlerts, ...alerts];
+
+        const pendingAlerts = allAlerts.filter(a => a.status === 'pending');
+        
+        let displayAlerts = allAlerts.filter(a => a.status === 'pending' || a.status === 'processing');
+        if (displayAlerts.length === 0) displayAlerts = [alerts[0], alerts[1]]; // fallback just in case
+        
+        // Update tab count dynamically
+        document.querySelector('.custom-tab.active').innerText = `待处理预警 (${pendingAlerts.length})`;
+
+        container.innerHTML = displayAlerts.map(item => `
+            <div class="alert-card ${item.class}">
+                <div class="ac-header">
+                    <span class="el-tag ${item.tag}">${item.level} ${item.levelText}</span>
+                    <span class="ac-title">【${item.title}】</span>
+                    <span class="ac-enterprise" onclick="location.href='page5_股权穿透.html?company='+encodeURIComponent('${item.enterprise}')">${item.enterprise}</span>
+                </div>
+                <div class="ac-body">
+                    <div class="ac-desc">${item.desc}</div>
+                    <div class="ac-meta">
+                        <div class="ac-meta-item">触发时间: <strong>${item.time}</strong></div>
+                        <div class="ac-meta-item" style="${item.level==='L1'||item.level==='L2'?'color:var(--danger)':''}">响应时限: <strong>${item.deadline}</strong></div>
+                        <div class="ac-meta-item">通知对象: <strong>${item.targets}</strong></div>
+                    </div>
+                </div>
+                <div class="ac-footer">
+                    <div class="push-tags">推送渠道: 
+                        ${item.channels.length > 0 ? item.channels.map(c => `<span><i class="fa-solid fa-check"></i> ${c}</span>`).join('') : '<span style="background:#f4f4f5;color:#909399">暂无</span>'}
+                    </div>
+                    <div class="ac-actions">
+                        <button class="btn btn-sm" onclick="location.href='page3_股权监控.html'"><i class="fa-solid fa-clock-rotate-left"></i> 查变更</button>
+                        <button class="btn btn-sm" onclick="location.href='page6_合规扫描.html'"><i class="fa-solid fa-shield-halved"></i> 查风险</button>
+                        ${item.status === 'pending' ? `<button class="btn btn-sm btn-danger" onclick="alert('进入核查处理流程');this.innerText='处理中';this.classList.remove('btn-danger');this.classList.add('btn-primary')">立即处理</button>` : `<button class="btn btn-sm btn-primary">处理中</button>`}
+                        <button class="btn btn-sm" onclick="alert('转派给其他负责人员')">转派</button>
+                        <button class="btn btn-sm">忽略</button>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    </script>
+</body>
+</html>

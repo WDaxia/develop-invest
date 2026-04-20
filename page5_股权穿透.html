@@ -1,0 +1,614 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>股权穿透可视化 - 泉州发展集团股权监管平台</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* [Common CSS as all others] */
+        :root {
+            --sidebar-bg: #2b2f3a;
+            --sidebar-text: #bfcbd9;
+            --primary: #409EFF;
+            --danger: #F56C6C;
+            --warning: #E6A23C;
+            --success: #67C23A;
+            --info: #909399;
+            --body-bg: #f2f3f8;
+            --text-main: #333;
+            --text-regular: #606266;
+            --text-secondary: #909399;
+            --border: #ebeef5;
+        }
+        body { display: flex; height: 100vh; overflow: hidden; background: var(--body-bg); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        a { text-decoration: none; color: inherit; }
+        ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-thumb { background: #c0c4cc; border-radius: 3px; }
+        .sidebar { width: 220px; background: var(--sidebar-bg); height: 100%; flex-shrink: 0; overflow-y: auto; }
+        .sidebar-logo { height: 60px; display: flex; align-items: center; padding: 0 20px; border-bottom: 1px solid #1f2229; }
+        .sidebar-logo .logo-icon { background: #e6a23c; color: #fff; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 18px; border-radius: 4px; margin-right: 10px; }
+        .sidebar-logo span { color: #fff; font-size: 15px; font-weight: bold; letter-spacing: 1px; }
+        .menu-item { padding: 14px 20px; color: var(--sidebar-text); display: flex; align-items: center; cursor: pointer; font-size: 14px; transition: background .2s; }
+        .menu-item.sub { padding-left: 45px; background: #1f2229; }
+        .menu-item i.icon { margin-right: 12px; width: 16px; text-align: center; font-size: 15px; }
+        .menu-item i.arrow { margin-left: auto; font-size: 12px; }
+        .menu-item:hover { background: #263445; }
+        .menu-item.active { background: #eaf3ff; color: var(--primary); border-left: 4px solid var(--primary); }
+        .menu-item.active i { color: var(--primary); }
+        .menu-item.open { background: #263445; }
+        .main-wrapper { flex: 1; display: flex; flex-direction: column; min-width: 0; height: 100%; }
+        .header { height: 50px; background: #fff; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; flex-shrink: 0; }
+        .header-left { display: flex; align-items: center; gap: 15px; }
+        .header-right { display: flex; align-items: center; gap: 15px; }
+        .bi-btn { border: 1px solid #e6a23c; color: #e6a23c; background: transparent; padding: 4px 14px; border-radius: 15px; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+        .user-info { display: flex; align-items: center; gap: 8px; font-size: 12px; border-left: 1px solid #eee; padding-left: 15px; }
+        .avatar { width: 28px; height: 28px; background: #e0e0e0; border-radius: 4px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+        .tags-view { height: 34px; background: #fff; border-bottom: 1px solid #d8dce5; box-shadow: 0 1px 3px rgba(0,0,0,.05); display: flex; align-items: center; padding: 0 15px; gap: 8px; flex-shrink: 0; }
+        .tag { display: inline-flex; align-items: center; height: 26px; border: 1px solid #d8dce5; color: #495060; background: #fff; padding: 0 8px; font-size: 12px; border-radius: 2px; cursor: pointer; gap: 4px; }
+        .tag.active { background-color: #409EFF; color: #fff; border-color: #409EFF; }
+        .tag.active::before { content: ''; background: #fff; display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 4px; }
+        .app-main { padding: 15px 20px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; }
+        .card { background: #fff; border-radius: 4px; border: 1px solid var(--border); }
+        .btn { border: 1px solid #dcdfe6; height: 32px; padding: 0 14px; border-radius: 4px; background: #fff; cursor: pointer; font-size: 13px; transition: all .2s; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+        .btn:hover { color: var(--primary); border-color: #c6e2ff; background: #ecf5ff; }
+        .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .btn-primary:hover { background: #66b1ff; border-color: #66b1ff; color: #fff; }
+        .btn-sm { height: 28px; padding: 0 10px; font-size: 12px; }
+        .form-control { border: 1px solid #dcdfe6; height: 32px; padding: 0 10px; border-radius: 4px; outline: none; font-size: 13px; color: #606266; }
+        .form-control:focus { border-color: var(--primary); }
+        
+        .filter-bar { padding: 15px 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; border-bottom: 1px solid var(--border); }
+
+        /* Specific to Page 5 */
+        .workspace { flex: 1; display: flex; overflow: hidden; border: 1px solid var(--border); border-radius: 4px; background: #fff; }
+        .canvas-area { flex: 1; position: relative; background: #f8f9fc; overflow: hidden; cursor: grab; }
+        .canvas-area:active { cursor: grabbing; }
+        .side-panel { width: 350px; background: #fff; border-left: 1px solid var(--border); display: flex; flex-direction: column; overflow-y: auto; transition: right 0.3s; right: 0; box-shadow: -2px 0 10px rgba(0,0,0,0.05); }
+
+        .panel-header { padding: 15px 20px; border-bottom: 1px solid var(--border); font-weight: bold; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
+        .panel-body { padding: 20px; flex: 1; }
+        .info-row { margin-bottom: 15px; font-size: 13px; }
+        .info-label { color: #909399; margin-bottom: 5px; }
+        .info-value { color: #333; word-break: break-all; }
+        .info-value.link { color: var(--primary); cursor: pointer; }
+        
+        .panel-actions { padding: 20px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
+        .panel-actions .btn { justify-content: center; width: 100%; }
+
+        
+        /* Tree Styles (Downward variant) */
+        .org-tree { display: flex; justify-content: center; }
+        .org-node-container { display: flex; flex-direction: column; align-items: center; position: relative; padding: 50px 10px 0; }
+        .org-node-container::before { content: ''; position: absolute; top: 0; left: 50%; width: 2px; height: 50px; background: #cbd5e1; transform: translateX(-50%); }
+        .org-node-container:first-child::after, .org-node-container:last-child::after { content: ''; position: absolute; top: 0; height: 2px; background: #f8f9fc; z-index: 1; width: 50%; }
+        .org-node-container:first-child::after { left: 0; }
+        .org-node-container:last-child::after { right: 0; }
+        .org-node-container:only-child::after { display: none; }
+        
+        .org-children { display: flex; justify-content: center; position: relative; padding-top: 0; margin-top: 50px; }
+        .org-children::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: #cbd5e1; }
+        .org-children::after { content: ''; position: absolute; top: -50px; left: 50%; width: 2px; height: 50px; background: #cbd5e1; transform: translateX(-50%); }
+        .org-children.single-child::before { display: none; }
+        
+        .org-node-container.is-root { padding-top: 0; }
+        .org-node-container.is-root > .org-children::before { width: calc(100% - 20px); left: 10px; }
+        .org-node-container.is-root::before { display: none; }
+        
+        .node-tag { display: inline-block; font-size: 11px; padding: 2.5px 7px; border-radius: 4px; margin-top: 8px; font-weight: 500; }
+        .node-tag.tag-quanzi { background: #e6f7ff; color: #1890ff; border: 1px solid #91caff; }
+        .node-tag.tag-konggu { background: #f6ffed; color: #52c41a; border: 1px solid #b7eb8f; }
+        .node-tag.tag-cangu { background: #fff7e6; color: #fa8c16; border: 1px solid #ffd591; }
+        .node-tag.tag-default { background: #f5f5f5; color: #595959; border: 1px solid #d9d9d9; }
+        .node-box.root .node-tag { display: none; }
+        
+        .node-link-info { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); font-size: 13px; color: #1890ff; background: #f8f9fc; padding: 0 6px; z-index: 3; font-weight: 600; white-space: nowrap; line-height: 1; }
+        .node-arrow { position: absolute; top: 35px; left: 50%; transform: translateX(-50%); color: #1890ff; font-size: 20px; z-index: 3; }
+        
+        .node-toggle { position: absolute; bottom: -11px; left: 50%; transform: translateX(-50%); width: 22px; height: 22px; background: #fff; border: 1px solid #bae0ff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #1890ff; z-index: 4; cursor: pointer; transition: all 0.2s; box-shadow: 0 2px 4px rgba(24,144,255,0.1); }
+        .node-toggle:hover { background: #1890ff; color: #fff; border-color: #1890ff; transform: translateX(-50%) scale(1.1); box-shadow: 0 4px 8px rgba(24,144,255,0.3); }
+        .node-toggle i { margin-top: 1px; }
+
+        /* Tree Styles (Upward variant) */
+
+        .tree-wrapper { position: absolute; left: 50%; bottom: 50px; /* start from bottom for upward */ transform-origin: center bottom; }
+        
+        .org-tree-up { display: flex; justify-content: center; }
+        .org-node-container-up { display: flex; flex-direction: column-reverse; align-items: center; position: relative; padding: 0 5px 36px; }
+        .org-node-container-up::before { content: ''; position: absolute; bottom: 0; left: 50%; width: 1px; height: 36px; background: #cbd5e1; transform: translateX(-50%); }
+        .org-node-container-up:first-child::after, .org-node-container-up:last-child::after { content: ''; position: absolute; bottom: 0; height: 1px; background: #f8f9fc; z-index: 1; width: 50%; }
+        .org-node-container-up:first-child::after { left: 0; }
+        .org-node-container-up:last-child::after { right: 0; }
+        .org-node-container-up:only-child::after { display: none; }
+        
+        .org-children-up { display: flex; justify-content: center; position: relative; padding-bottom: 0; margin-bottom: 36px; }
+        .org-children-up::before { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 1px; background: #cbd5e1; }
+        .org-children-up::after { content: ''; position: absolute; bottom: -36px; left: 50%; width: 1px; height: 36px; background: #cbd5e1; transform: translateX(-50%); }
+        .org-children-up.single-child::before { display: none; }
+        
+        .org-node-container-up.is-root { padding-bottom: 0; }
+        .org-node-container-up.is-root > .org-children-up::before { width: calc(100% - 10px); left: 5px; }
+        .org-node-container-up.is-root::before { display: none; }
+
+        .node-box { background: #fff; border: 1px solid #bae0ff; border-radius: 8px; padding: 12px 18px; box-shadow: 0 4px 12px rgba(0,0,0,0.03), 0 1px 3px rgba(0,0,0,0.02); position: relative; min-width: 160px; text-align: center; z-index: 2; transition: all 0.3s ease; cursor: pointer; color: #334155; }
+        .node-box:hover { border-color: #1890ff; box-shadow: 0 6px 16px rgba(24,144,255,0.08); transform: translateY(-2px); }
+        .node-box.selected { border: 2px solid #1890ff; background: #e6f7ff; box-shadow: 0 6px 16px rgba(24,144,255,0.15); }
+        .node-box.person { border-radius: 20px; }
+        .node-box.controller { border: 1px dashed #f56c6c; }
+        
+        .node-name { font-weight: 600; font-size: 14px; line-height: 1.5; white-space: pre-wrap; }
+        
+        .node-link-info-up { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); font-size: 12px; color: #1890ff; background: #f8f9fc; padding: 0 4px; z-index: 3; font-weight: 500; white-space: nowrap; line-height: 1; }
+        .node-arrow-up { position: absolute; bottom: 29px; left: 50%; transform: translateX(-50%); color: #1890ff; font-size: 13px; z-index: 3; }
+        
+        .tag-corner { position: absolute; top: -8px; right: -8px; font-size: 10px; padding: 2px 6px; border-radius: 4px; color: #fff; font-weight: bold; }
+        .tag-corner.controller { background: #f56c6c; }
+
+        .direction-switch { display: flex; background: #f4f4f5; border-radius: 4px; overflow: hidden; border: 1px solid #dcdfe6; }
+        .ds-item { padding: 6px 15px; font-size: 13px; cursor: pointer; }
+        .ds-item.active { background: #409eff; color: #fff; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <!-- Sidebar identical config -->
+        <div class="sidebar-logo">
+            <div class="logo-icon">Z</div>
+            <span>泉州发展集团</span>
+        </div>
+        <div class="menu-item open">
+            <i class="fa-solid fa-landmark icon"></i> 股权监管平台
+            <i class="fa-solid fa-angle-down arrow"></i>
+        </div>
+        <a href="index.html" class="menu-item sub">
+            <i class="fa-solid fa-sitemap icon"></i> 权属企业总览
+        </a>
+        <a href="page2_企业信息.html" class="menu-item sub">
+            <i class="fa-solid fa-building icon"></i> 企业信息同步
+        </a>
+        <a href="page3_股权监控.html" class="menu-item sub">
+            <i class="fa-solid fa-chart-line icon"></i> 股权变动监控
+        </a>
+        <a href="page4_智能预警.html" class="menu-item sub">
+            <i class="fa-solid fa-bell icon"></i> 智能预警系统
+        </a>
+        <a href="page5_股权穿透.html" class="menu-item sub active">
+            <i class="fa-solid fa-project-diagram icon"></i> 股权穿透可视化
+        </a>
+        <a href="page6_合规扫描.html" class="menu-item sub">
+            <i class="fa-solid fa-shield-halved icon"></i> 合规风险扫描
+        </a>
+        <a href="page7_月度报告.html" class="menu-item sub">
+            <i class="fa-solid fa-file-lines icon"></i> 月度报告中心
+        </a>
+    </div>
+
+    <div class="main-wrapper">
+        <div class="header">
+            ...
+            <div class="header-left">
+                <span style="font-size:13px;color:#606266">
+                    <i class="fa-solid fa-angle-right" style="margin:0 8px;color:#ccc"></i> 
+                    股权监管平台 
+                    <i class="fa-solid fa-angle-right" style="margin:0 8px;color:#ccc"></i> 
+                    <b>股权穿透可视化</b>
+                </span>
+            </div>
+            <div class="header-right">
+                <button class="bi-btn">
+                    <i class="fa-solid fa-chart-pie"></i> 进入BI驾驶舱
+                </button>
+                <div class="user-info">
+                    <div class="avatar"><i class="fa-solid fa-user" style="padding:6px;color:#aaa"></i></div>
+                    <div>
+                        <div style="font-weight:600;color:#333">系统管理员</div>
+                        <div style="color:#aaa;font-size:10px">投资部</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tags-view">
+            <span class="tag"><i class="fa-solid fa-house" style="font-size:10px"></i> 首页</span>
+            <span class="tag active">股权穿透可视化</span>
+        </div>
+
+        <div class="app-main" style="padding-bottom:0;">
+            <div class="filter-bar" style="background:#fff; border-radius:4px; border:1px solid var(--border);">
+                <div style="position:relative;">
+                    <i class="fa-solid fa-magnifying-glass" style="position:absolute;left:10px;top:9px;color:#c0c4cc;font-size:13px;"></i>
+                    <input type="text" class="form-control" id="searchInput" placeholder="输入企业名称搜索..." style="padding-left:30px; width:300px;">
+                </div>
+                <button class="btn btn-primary" onclick="doSearch()">穿透分析</button>
+                
+                <span style="border-left:1px solid #ebeef5; height:20px; margin:0 10px;"></span>
+                
+                <span style="font-size:13px; color:#606266">穿透方向:</span>
+                <div class="direction-switch">
+                    <div class="ds-item active" onclick="switchDirection('up')">向上穿透</div>
+                    <div class="ds-item" onclick="switchDirection('down')">向下穿透</div>
+                </div>
+                
+                <span style="font-size:13px; color:#606266; margin-left:10px;">深度:</span>
+                <select class="form-control" style="width:80px">
+                    <option>4层</option>
+                    <option>无限制</option>
+                </select>
+                
+                <button class="btn" style="margin-left:auto"><i class="fa-solid fa-download"></i> 导出图片</button>
+            </div>
+
+            <div class="workspace">
+                <div class="canvas-area" id="canvasArea">
+                    <div class="tree-wrapper" id="treeCanvas">
+                        <!-- Upward Tree Rendered -->
+                        <div class="org-tree-up">
+                            <div class="org-node-container-up is-root">
+                                <div class="node-box selected">
+                                    <div class="node-name">福建省五建建设集团<br>有限公司</div>
+                                </div>
+                                <div class="org-children-up single-child">
+                                    <div class="org-node-container-up">
+                                        <div class="node-link-info-up">100%</div>
+                                        <i class="fa-solid fa-caret-up node-arrow-up"></i>
+                                        <div class="node-box">
+                                            <div class="node-name">泉州市国有资产投资<br>经营有限责任公司</div>
+                                        </div>
+                                        <div class="org-children-up single-child">
+                                            <div class="org-node-container-up">
+                                                <div class="node-link-info-up">100%</div>
+                                                <i class="fa-solid fa-caret-up node-arrow-up"></i>
+                                                <div class="node-box">
+                                                    <div class="node-name">泉州发展集团<br>有限公司</div>
+                                                </div>
+                                                <div class="org-children-up single-child">
+                                                    <div class="org-node-container-up">
+                                                        <div class="node-link-info-up">100%</div>
+                                                        <i class="fa-solid fa-caret-up node-arrow-up"></i>
+                                                        <div class="node-box controller">
+                                                            <div class="tag-corner controller">实控人</div>
+                                                            <div class="node-name">泉州市人民政府<br>国有资产监督管理委员会</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="position:absolute; top:20px; left:20px; display:flex; flex-direction:column; gap:5px;">
+                        <button class="btn btn-sm" onclick="zoom(0.1)"><i class="fa-solid fa-plus"></i></button>
+                        <button class="btn btn-sm" onclick="zoom(-0.1)"><i class="fa-solid fa-minus"></i></button>
+                        <button class="btn btn-sm" onclick="resetZoom()"><i class="fa-solid fa-arrows-to-eye"></i></button>
+                    </div>
+                </div>
+                
+                <div class="side-panel">
+                    <div class="panel-header">
+                        企业详情
+                        <i class="fa-solid fa-xmark" style="cursor:pointer; color:#909399;"></i>
+                    </div>
+                    <div class="panel-body">
+                        <div style="font-size:16px; font-weight:bold; color:var(--primary); margin-bottom: 20px; line-height:1.4">
+                            福建省五建建设集团<br>有限公司
+                        </div>
+                        <div class="info-row">
+                            <div class="info-label">统一社会信用代码</div>
+                            <div class="info-value" style="font-family:monospace">91350500MA31XXXXX4</div>
+                        </div>
+                        <div class="info-row">
+                            <div class="info-label">法定代表人</div>
+                            <div class="info-value">陈建设</div>
+                        </div>
+                        <div class="info-row">
+                            <div class="info-label">注册资本</div>
+                            <div class="info-value">30000万元人民币</div>
+                        </div>
+                        <div class="info-row">
+                            <div class="info-label">成立日期</div>
+                            <div class="info-value">1998-05-12</div>
+                        </div>
+                        <div class="info-row">
+                            <div class="info-label">经营状态</div>
+                            <div class="info-value"><span style="color:var(--success)">存续（在营、开业、在册）</span></div>
+                        </div>
+                        <div class="info-row" style="margin-top:30px; padding:10px; background:#f4f4f5; border-radius:4px;">
+                            <div class="info-label" style="font-weight:bold; color:#333"><i class="fa-solid fa-link"></i> 穿透路径计算:</div>
+                            <div class="info-value" style="margin-top:5px; font-size:12px">
+                                实控人持股计算：<br>
+                                泉州国资委 (100%) → 泉州发展集团 (100%) → 泉州国投公司 (100%) → 本企业<br>
+                                最终比例：<strong style="color:var(--primary)">100%</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel-actions">
+                        <button class="btn btn-primary" onclick="location.href='page8_企业档案.html'"><i class="fa-solid fa-address-card"></i> 查看完整档案</button>
+                        <button class="btn" onclick="location.href='page3_股权监控.html'"><i class="fa-solid fa-clock-rotate-left"></i> 查看历史变更</button>
+                        <button class="btn" style="color:var(--danger); border-color:#fbc4c4" onclick="location.href='page6_合规扫描.html'"><i class="fa-solid fa-shield-halved"></i> 经营风险扫描</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="data.js?v=2"></script>
+    <script>
+        // JS_LOGIC_INJECTED
+
+        const urlParams = new URLSearchParams(window.location.search);
+        let currentCompany = urlParams.get('company') || '福建省五建建设集团有限公司';
+        let direction = 'up'; // up or down
+        let globalTree = window.globalTreeData;
+        let globalEnts = window.globalEnterprises || [];
+        
+        document.getElementById('searchInput').value = currentCompany;
+        
+        window.addEventListener('DOMContentLoaded', () => {
+            doSearch(currentCompany);
+        });
+
+        function switchDirection(dir) {
+            direction = dir;
+            document.querySelectorAll('.ds-item').forEach(el => el.classList.remove('active'));
+            event.target.classList.add('active');
+            doSearch(document.getElementById('searchInput').value);
+        }
+
+        function doSearch(nameOverride) {
+            let targetName = nameOverride || document.getElementById('searchInput').value.trim();
+            if(!targetName) return;
+            currentCompany = targetName;
+            
+            // Find path
+            let path = [];
+            function findPath(node, target, currentPath) {
+                currentPath.push(node);
+                // Clean name for match
+                if(node.name.replace(/<br>/g, '') === target.replace(/<br>/g, '')) {
+                    path = [...currentPath];
+                    return true;
+                }
+                if(node.children) {
+                    for(let c of node.children) {
+                        if(findPath(c, target, currentPath)) return true;
+                    }
+                }
+                currentPath.pop();
+                return false;
+            }
+            
+            findPath(globalTree, targetName, []);
+            
+            if(path.length === 0) {
+                // Try fuzzy
+                function fuzzyFind(node, currentPath) {
+                    currentPath.push(node);
+                    if(node.name.replace(/<br>/g, '').includes(targetName)) {
+                        path = [...currentPath];
+                        return true;
+                    }
+                    if(node.children) {
+                        for(let c of node.children) {
+                            if(fuzzyFind(c, currentPath)) return true;
+                        }
+                    }
+                    currentPath.pop();
+                    return false;
+                }
+                fuzzyFind(globalTree, []);
+            }
+            
+            if(path.length > 0) {
+                let actualTarget = path[path.length-1];
+                currentCompany = actualTarget.name.replace(/<br>/g, '');
+                document.getElementById('searchInput').value = currentCompany;
+                
+                if(direction === 'up') {
+                    renderUpward(path);
+                } else {
+                    renderDownward(actualTarget);
+                }
+                renderSidePanel(currentCompany, path);
+            } else {
+                document.getElementById('treeCanvas').innerHTML = '<div style="padding:100px; color:#909399;">未找到相关企业数据，请检查输入或导入数据。</div>';
+                renderSidePanel(currentCompany, []);
+            }
+        }
+
+        function renderUpward(path) {
+            function renderItem(currentIndex) {
+                let node = path[currentIndex];
+                let isTarget = (currentIndex === path.length - 1);
+                
+                let boxClass = 'node-box';
+                if (isTarget) boxClass += ' selected';
+                if (currentIndex === 0) boxClass += ' controller'; // root
+                
+                let tagHtml = '';
+                if (currentIndex === 0) tagHtml = `<div class="tag-corner controller">实控人</div>`;
+                
+                let html = `<div class="org-node-container-up ${isTarget ? 'is-root' : ''}">`;
+                if (!isTarget) {
+                    let childNode = path[currentIndex + 1];
+                    let percent = childNode.percent || '100%';
+                    html += `<div class="node-link-info-up">${percent}</div><i class="fa-solid fa-caret-up node-arrow-up"></i>`;
+                }
+                
+                html += `<div class="${boxClass}" onclick="doSearch('${node.name.replace(/<br>/g, '')}')">${tagHtml}<div class="node-name">${node.name}</div></div>`;
+                
+                if (currentIndex > 0) {
+                    html += `<div class="org-children-up single-child">`;
+                    html += renderItem(currentIndex - 1);
+                    html += `</div>`;
+                }
+                html += `</div>`;
+                return html;
+            }
+            
+            document.getElementById('treeCanvas').innerHTML = `<div class="org-tree-up">${renderItem(path.length - 1)}</div>`;
+            document.getElementById('treeCanvas').className = 'tree-wrapper'; // reset to bottom origin
+            resetZoom();
+        }
+
+        function renderDownward(targetNode) {
+            function renderNode(data, level = 1) {
+                let html = `<div class="org-node-container ${level===1 ? 'is-root' : ''}">`;
+                
+                if (level > 1 && data.percent) {
+                    html += `<div class="node-link-info">${data.percent}</div><i class="fa-solid fa-arrow-down node-arrow"></i>`;
+                }
+
+                let boxClass = 'node-box';
+                if (level===1) boxClass += ' selected';
+                html += `<div class="${boxClass}" onclick="doSearch('${data.name.replace(/<br>/g, '')}')">`;
+                html += `<div class="node-name">${data.name}</div>`;
+                if (data.tag && level > 1) {
+                    let tagClass = 'tag-default';
+                    if (data.tag === '全资') tagClass = 'tag-quanzi';
+                    else if (data.tag === '控股') tagClass = 'tag-konggu';
+                    else if (data.tag === '参股') tagClass = 'tag-cangu';
+                    html += `<div class="node-tag ${tagClass}">${data.tag}</div>`;
+                }
+                
+                if (data.children && data.children.length > 0) {
+                    const iconClass = level < 2 ? 'fa-minus' : 'fa-plus';
+                    html += `<div class="node-toggle" onclick="event.stopPropagation(); toggleChildren(event)"><i class="fa-solid ${iconClass}"></i></div>`;
+                }
+                html += `</div>`;
+
+                if (data.children && data.children.length > 0) {
+                    const displayStyle = level < 2 ? '' : 'style="display: none;"';
+                    const singleClass = data.children.length === 1 ? ' single-child' : '';
+                    html += `<div class="org-children${singleClass}" ${displayStyle}>`;
+                    data.children.forEach(child => {
+                        html += renderNode(child, level + 1);
+                    });
+                    html += `</div>`;
+                }
+
+                html += `</div>`;
+                return html;
+            }
+            
+            document.getElementById('treeCanvas').innerHTML = `<div class="org-tree">${renderNode(targetNode)}</div>`;
+            document.getElementById('treeCanvas').className = 'tree-canvas'; // absolute center origin
+            resetZoom();
+        }
+
+        window.toggleChildren = function(e) {
+            e.stopPropagation();
+            const toggleBtn = e.currentTarget;
+            const childrenContainer = toggleBtn.parentElement.nextElementSibling;
+            if (!childrenContainer) return;
+            const icon = toggleBtn.querySelector('i');
+            if (childrenContainer.style.display === 'none') {
+                childrenContainer.style.display = 'flex';
+                icon.className = 'fa-solid fa-minus';
+            } else {
+                childrenContainer.style.display = 'none';
+                icon.className = 'fa-solid fa-plus';
+            }
+        };
+
+        function renderSidePanel(companyName, path) {
+            let ent = globalEnts.find(e => e.name === companyName) || {};
+            let statusHtml = '<span style="color:var(--success)">存续（在营、开业、在册）</span>';
+            
+            let pathText = '';
+            if (path && path.length > 0) {
+                pathText = path.map(n => n.name.replace(/<br>/g, '') + (n.percent ? ` (${n.percent})` : '')).join(' → ');
+            }
+            
+            let finalPercent = '-';
+            if (path.length > 0) finalPercent = path[path.length-1].percent || '-';
+            if (path.length === 1) finalPercent = '100% (最高层)';
+            
+            let html = `
+                <div class="panel-header">企业详情<i class="fa-solid fa-xmark" style="cursor:pointer;" onclick="document.querySelector('.side-panel').style.right='-400px'"></i></div>
+                <div class="panel-body">
+                    <div style="font-size:16px; font-weight:bold; color:var(--primary); margin-bottom: 20px; line-height:1.4">${companyName}</div>
+                    <div class="info-row"><div class="info-label">统一社会信用代码</div><div class="info-value" style="font-family:monospace">${ent.creditCode || '-'}</div></div>
+                    <div class="info-row"><div class="info-label">法定代表人</div><div class="info-value">${ent.legalPerson || '-'}</div></div>
+                    <div class="info-row"><div class="info-label">注册资本</div><div class="info-value">${ent.capital || '-'}</div></div>
+                    <div class="info-row"><div class="info-label">经营状态</div><div class="info-value">${statusHtml}</div></div>
+                    <div class="info-row" style="margin-top:30px; padding:10px; background:#f4f4f5; border-radius:4px;">
+                        <div class="info-label" style="font-weight:bold; color:#333"><i class="fa-solid fa-link"></i> 穿透路径:</div>
+                        <div class="info-value" style="margin-top:5px; font-size:12px">
+                            ${pathText}<br><br>
+                            最终比例：<strong style="color:var(--primary)">${finalPercent}</strong>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel-actions">
+                    <button class="btn btn-primary" onclick="location.href='page8_企业档案.html?company='+encodeURIComponent('${companyName}')"><i class="fa-solid fa-address-card"></i> 查看完整档案</button>
+                    <button class="btn" onclick="location.href='page3_股权监控.html'"><i class="fa-solid fa-clock-rotate-left"></i> 查看历史变更</button>
+                    <button class="btn" style="color:var(--danger); border-color:#fbc4c4" onclick="location.href='page6_合规扫描.html'"><i class="fa-solid fa-shield-halved"></i> 经营风险扫描</button>
+                </div>
+            `;
+            document.querySelector('.side-panel').innerHTML = html;
+            document.querySelector('.side-panel').style.right = '0';
+        }
+    
+        // Zoom and Pan
+        let scale = 1;
+        let isDragging = false;
+        let startX, startY;
+        let translateX = -50; 
+        let translateY = 0;   
+        
+        let currentTx = 0; 
+        let currentTy = 0; 
+        
+        function updateTransform() {
+            document.getElementById('treeCanvas').style.transform = `translate(calc(-50% + ${currentTx}px), ${currentTy}px) scale(${scale})`;
+        }
+
+        function zoom(delta) {
+            scale += delta;
+            if (scale < 0.3) scale = 0.3;
+            if (scale > 3) scale = 3;
+            updateTransform();
+        }
+
+        function resetZoom() {
+            scale = 1;
+            currentTx = 0;
+            currentTy = 0;
+            updateTransform();
+        }
+
+        const container = document.getElementById('canvasArea');
+        
+        container.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            const delta = e.deltaY > 0 ? -0.1 : 0.1;
+            zoom(delta);
+        });
+
+        container.addEventListener('mousedown', (e) => {
+            if(e.button !== 0) return;
+            isDragging = true;
+            startX = e.clientX;
+            startY = e.clientY;
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            const dx = e.clientX - startX;
+            const dy = e.clientY - startY;
+            currentTx += dx / scale;
+            currentTy += dy / scale;
+            startX = e.clientX;
+            startY = e.clientY;
+            updateTransform();
+        });
+
+        window.addEventListener('mouseup', () => {
+            isDragging = false;
+        });
+    </script>
+</body>
+</html>

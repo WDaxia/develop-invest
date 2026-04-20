@@ -1,0 +1,486 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>股权变动监控引擎 - 泉州发展集团股权监管平台</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --sidebar-bg: #2b2f3a;
+            --sidebar-text: #bfcbd9;
+            --primary: #409EFF;
+            --danger: #F56C6C;
+            --warning: #E6A23C;
+            --success: #67C23A;
+            --info: #909399;
+            --body-bg: #f2f3f8;
+            --text-main: #333;
+            --text-regular: #606266;
+            --text-secondary: #909399;
+            --border: #ebeef5;
+        }
+        body { display: flex; height: 100vh; overflow: hidden; background: var(--body-bg); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        a { text-decoration: none; color: inherit; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; } ::-webkit-scrollbar-thumb { background: #c0c4cc; border-radius: 3px; }
+        .sidebar { width: 220px; background: var(--sidebar-bg); height: 100%; flex-shrink: 0; overflow-y: auto; }
+        .sidebar-logo { height: 60px; display: flex; align-items: center; padding: 0 20px; border-bottom: 1px solid #1f2229; }
+        .sidebar-logo .logo-icon { background: #e6a23c; color: #fff; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 18px; border-radius: 4px; margin-right: 10px; }
+        .sidebar-logo span { color: #fff; font-size: 15px; font-weight: bold; letter-spacing: 1px; }
+        .menu-item { padding: 14px 20px; color: var(--sidebar-text); display: flex; align-items: center; cursor: pointer; font-size: 14px; transition: background .2s; }
+        .menu-item.sub { padding-left: 45px; background: #1f2229; }
+        .menu-item i.icon { margin-right: 12px; width: 16px; text-align: center; font-size: 15px; }
+        .menu-item i.arrow { margin-left: auto; font-size: 12px; }
+        .menu-item:hover { background: #263445; }
+        .menu-item.active { background: #eaf3ff; color: var(--primary); border-left: 4px solid var(--primary); }
+        .menu-item.active i { color: var(--primary); }
+        .menu-item.open { background: #263445; }
+        .main-wrapper { flex: 1; display: flex; flex-direction: column; min-width: 0; height: 100%; }
+        .header { height: 50px; background: #fff; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; flex-shrink: 0; }
+        .header-left { display: flex; align-items: center; gap: 15px; }
+        .header-right { display: flex; align-items: center; gap: 15px; }
+        .bi-btn { border: 1px solid #e6a23c; color: #e6a23c; background: transparent; padding: 4px 14px; border-radius: 15px; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+        .user-info { display: flex; align-items: center; gap: 8px; font-size: 12px; border-left: 1px solid #eee; padding-left: 15px; }
+        .avatar { width: 28px; height: 28px; background: #e0e0e0; border-radius: 4px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+        .tags-view { height: 34px; background: #fff; border-bottom: 1px solid #d8dce5; box-shadow: 0 1px 3px rgba(0,0,0,.05); display: flex; align-items: center; padding: 0 15px; gap: 8px; flex-shrink: 0; }
+        .tag { display: inline-flex; align-items: center; height: 26px; border: 1px solid #d8dce5; color: #495060; background: #fff; padding: 0 8px; font-size: 12px; border-radius: 2px; cursor: pointer; gap: 4px; }
+        .tag.active { background-color: #409EFF; color: #fff; border-color: #409EFF; }
+        .tag.active::before { content: ''; background: #fff; display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 4px; }
+        .app-main { padding: 15px 20px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; }
+        .card { background: #fff; border-radius: 4px; border: 1px solid var(--border); }
+        .btn { border: 1px solid #dcdfe6; height: 32px; padding: 0 14px; border-radius: 4px; background: #fff; cursor: pointer; font-size: 13px; transition: all .2s; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+        .btn:hover { color: var(--primary); border-color: #c6e2ff; background: #ecf5ff; }
+        .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .btn-primary:hover { background: #66b1ff; border-color: #66b1ff; color: #fff; }
+        .btn-success { background: var(--success); color: #fff; border-color: var(--success); }
+        .btn-warning { background: var(--warning); color: #fff; border-color: var(--warning); }
+        .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+        .btn-sm { height: 28px; padding: 0 10px; font-size: 12px; }
+        .form-control { border: 1px solid #dcdfe6; height: 32px; padding: 0 10px; border-radius: 4px; outline: none; font-size: 13px; color: #606266; }
+        .form-control:focus { border-color: var(--primary); }
+        .stat-banner { display: flex; gap: 15px; }
+        .stat-card { flex: 1; background: #fff; border-radius: 10px; padding: 20px; display: flex; align-items: center; position: relative; overflow: hidden; border: 1px solid #ebeef5; box-shadow: 0 4px 20px rgba(0,0,0,0.03); transition: all 0.3s; cursor: pointer; }
+        .stat-card:hover { transform: translateY(-4px); box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+        .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; opacity: 0; transition: opacity .3s; }
+        .stat-card:hover::before { opacity: 1; }
+        .stat-icon-wrapper { flex-shrink: 0; width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; margin-right: 16px; }
+        .stat-info { flex: 1; }
+        .stat-info .st { font-size: 13px; color: var(--text-secondary); margin-bottom: 6px; font-weight: 500; }
+        .stat-info .sv { font-size: 28px; font-weight: bold; line-height: 1; }
+        .stat-card.primary .stat-icon-wrapper { background: linear-gradient(135deg, #ecf5ff, #d9ecff); color: #409eff; }
+        .stat-card.primary:hover::before { background: linear-gradient(90deg, #409eff, #66b1ff); }
+        .stat-card.success .stat-icon-wrapper { background: linear-gradient(135deg, #f0f9eb, #e1f3d8); color: #67c23a; }
+        .stat-card.success:hover::before { background: linear-gradient(90deg, #67c23a, #95d475); }
+        .stat-card.warning .stat-icon-wrapper { background: linear-gradient(135deg, #fdf6ec, #faecd8); color: #e6a23c; }
+        .stat-card.warning:hover::before { background: linear-gradient(90deg, #e6a23c, #f3d19e); }
+        .stat-card.danger .stat-icon-wrapper { background: linear-gradient(135deg, #fef0f0, #fde2e2); color: #f56c6c; }
+        .stat-card.danger:hover::before { background: linear-gradient(90deg, #f56c6c, #fbc4c4); }
+        
+        .filter-bar { padding: 15px 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; border-bottom: 1px solid var(--border); }
+        .data-table-wrapper { width: 100%; overflow-x: auto; }
+        .data-table { width: 100%; border-collapse: collapse; min-width: 1000px; }
+        .data-table th { background: #fafafa; padding: 12px 16px; font-size: 13px; color: #909399; text-align: left; border-bottom: 1px solid #ebeef5; font-weight: 600; white-space: nowrap; }
+        .data-table td { padding: 12px 16px; font-size: 13px; color: #606266; border-bottom: 1px solid #f5f5f5; vertical-align: middle; }
+        .data-table tr:hover td { background: #f5f7fa; }
+        .pagination { padding: 12px 20px; display: flex; align-items: center; justify-content: flex-end; gap: 10px; font-size: 13px; color: #606266; border-top: 1px solid var(--border); }
+        .page-btn { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border: 1px solid #dcdfe6; border-radius: 3px; background: #fff; cursor: pointer; font-size: 12px; }
+        .page-btn.active { background: #409eff; color: #fff; border-color: #409eff; }
+        .el-tag { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+        .el-tag.danger { background: #fef0f0; color: #f56c6c; border: 1px solid #fde2e2; }
+        .el-tag.warning { background: #fdf6ec; color: #e6a23c; border: 1px solid #faecd8; }
+        .el-tag.success { background: #f0f9eb; color: #67c23a; border: 1px solid #e1f3d8; }
+        .el-tag.info { background: #f4f4f5; color: #909399; border: 1px solid #e9e9eb; }
+        .el-tag.primary { background: #ecf5ff; color: #409eff; border: 1px solid #d9ecff; }
+        .text-link { color: var(--primary); cursor: pointer; text-decoration: none; font-weight: bold; }
+        .text-link:hover { text-decoration: underline; }
+        
+        .custom-tabs { display: flex; padding: 0 20px; background: #fafafa; border-bottom: 1px solid var(--border); padding-top: 10px; }
+        .custom-tab { padding: 10px 20px; font-size: 14px; cursor: pointer; border-bottom: 2px solid transparent; color: #606266; margin-bottom: -1px; }
+        .custom-tab.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: bold; }
+        .custom-tab:hover:not(.active) { color: var(--primary); }
+
+        /* Modal & Diff Comparison */
+        .modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.45);z-index:1000;display:none;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
+        .modal{background:#fff;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.12);display:flex;flex-direction:column;max-height:90vh;animation:fadeIn .25s ease}
+        @keyframes fadeIn{from{opacity:0;transform:translateY(-15px)}to{opacity:1;transform:translateY(0)}}
+        .modal-header{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+        .modal-header h3{font-size:15px;font-weight:600}
+        .close-btn{color:var(--text-secondary);cursor:pointer;font-size:18px}
+        .close-btn:hover{color:var(--danger)}
+        .modal-body{padding:20px;overflow-y:auto;flex:1}
+        .modal-footer{padding:12px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+        .alert-box{border-radius:4px;padding:12px 15px;margin-bottom:15px;font-size:13px;display:flex;align-items:flex-start;gap:12px;line-height:1.5}
+        .alert-box.danger{background:#fef0f0;border:1px solid #fbc4c4;color:#f56c6c}
+        .alert-box.warning{background:#fdf6ec;border:1px solid #f5dab1;color:#e6a23c}
+        .alert-box.primary{background:#ecf5ff;border:1px solid #b3d8ff;color:#409eff}
+        .alert-box.success{background:#f0f9eb;border:1px solid #c2e7b0;color:#67c23a}
+        .alert-box i{font-size:18px;margin-top:2px;flex-shrink:0}
+        .diff-layout{display:flex;gap:15px}
+        .diff-panel{flex:1;border:1px solid var(--border);border-radius:4px;overflow:hidden}
+        .diff-panel-header{padding:10px 15px;font-weight:bold;font-size:13px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}
+        .diff-panel-header.old{background:#f8f8f8;border-top:3px solid #dcdfe6;color:var(--text-regular)}
+        .diff-panel-header.new{background:#ecf5ff;border-top:3px solid var(--primary);color:var(--primary)}
+        .diff-panel-body{padding:15px;font-size:13px;line-height:1.6}
+        .diff-arrow{display:flex;align-items:center;color:var(--primary);font-size:22px;padding:0 5px}
+        #toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:var(--success);color:#fff;padding:10px 24px;border-radius:4px;font-size:14px;box-shadow:0 4px 12px rgba(0,0,0,.1);z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none;display:flex;align-items:center;gap:8px}
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon">Z</div>
+            <span>泉州发展集团</span>
+        </div>
+        <div class="menu-item open">
+            <i class="fa-solid fa-landmark icon"></i> 股权监管平台
+            <i class="fa-solid fa-angle-down arrow"></i>
+        </div>
+        <a href="index.html" class="menu-item sub">
+            <i class="fa-solid fa-sitemap icon"></i> 权属企业总览
+        </a>
+        <a href="page2_企业信息.html" class="menu-item sub">
+            <i class="fa-solid fa-building icon"></i> 企业信息同步
+        </a>
+        <a href="page3_股权监控.html" class="menu-item sub active">
+            <i class="fa-solid fa-chart-line icon"></i> 股权变动监控
+        </a>
+        <a href="page4_智能预警.html" class="menu-item sub">
+            <i class="fa-solid fa-bell icon"></i> 智能预警系统
+        </a>
+        <a href="page5_股权穿透.html" class="menu-item sub">
+            <i class="fa-solid fa-project-diagram icon"></i> 股权穿透可视化
+        </a>
+        <a href="page6_合规扫描.html" class="menu-item sub">
+            <i class="fa-solid fa-shield-halved icon"></i> 合规风险扫描
+        </a>
+        <a href="page7_月度报告.html" class="menu-item sub">
+            <i class="fa-solid fa-file-lines icon"></i> 月度报告中心
+        </a>
+    </div>
+
+    <div class="main-wrapper">
+        <div class="header">
+            <div class="header-left">
+                <span style="font-size:13px;color:#606266">
+                    <i class="fa-solid fa-angle-right" style="margin:0 8px;color:#ccc"></i> 
+                    股权监管平台 
+                    <i class="fa-solid fa-angle-right" style="margin:0 8px;color:#ccc"></i> 
+                    <b>股权变动监控引擎</b>
+                </span>
+            </div>
+            <div class="header-right">
+                <button class="bi-btn">
+                    <i class="fa-solid fa-chart-pie"></i> 进入BI驾驶舱
+                </button>
+                <div class="user-info">
+                    <div class="avatar">
+                        <i class="fa-solid fa-user" style="padding:6px;color:#aaa"></i>
+                    </div>
+                    <div>
+                        <div style="font-weight:600;color:#333">系统管理员</div>
+                        <div style="color:#aaa;font-size:10px">泉州发展集团投资部</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tags-view">
+            <span class="tag"><i class="fa-solid fa-house" style="font-size:10px"></i> 首页</span>
+            <span class="tag active">股权变动监控引擎</span>
+        </div>
+
+        <div class="app-main">
+            <div class="stat-banner">
+                <div class="stat-card primary">
+                    <div class="stat-icon-wrapper"><i class="fa-solid fa-list-ol"></i></div>
+                    <div class="stat-info">
+                        <div class="st">本月变更总数</div>
+                        <div class="sv">45</div>
+                    </div>
+                </div>
+                <div class="stat-card danger">
+                    <div class="stat-icon-wrapper"><i class="fa-solid fa-chart-pie"></i></div>
+                    <div class="stat-info">
+                        <div class="st">股权类变更</div>
+                        <div class="sv">8</div>
+                    </div>
+                </div>
+                <div class="stat-card warning">
+                    <div class="stat-icon-wrapper"><i class="fa-solid fa-sack-dollar"></i></div>
+                    <div class="stat-info">
+                        <div class="st">资本类变更</div>
+                        <div class="sv">12</div>
+                    </div>
+                </div>
+                <div class="stat-card info">
+                    <div class="stat-icon-wrapper"><i class="fa-solid fa-file-contract"></i></div>
+                    <div class="stat-info">
+                        <div class="st">常规变更</div>
+                        <div class="sv">25</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="display:flex; flex-direction:column; flex:1">
+                <div class="custom-tabs">
+                    <div class="custom-tab active" data-filter="all">全部变更 (13)</div>
+                    <div class="custom-tab" data-filter="equity">股权变更 (5)</div>
+                    <div class="custom-tab" data-filter="invest">新增投资 (3)</div>
+                    <div class="custom-tab" data-filter="biz">工商变更 (5)</div>
+                </div>
+                <div class="filter-bar">
+                    <input type="text" class="form-control" placeholder="搜索企业名称" style="width:200px">
+                    <select class="form-control" style="width:120px">
+                        <option>变更类型</option>
+                        <option>新增对外投资</option>
+                        <option>持股比例下降</option>
+                        <option>注册资本变更</option>
+                    </select>
+                    <select class="form-control" style="width:120px">
+                        <option>预警等级</option>
+                        <option>L1 紧急</option>
+                        <option>L2 重要</option>
+                        <option>L3 关注</option>
+                        <option>L4 常规</option>
+                    </select>
+                    <input type="date" class="form-control">
+                    <span>至</span>
+                    <input type="date" class="form-control">
+                    <button class="btn btn-primary"><i class="fa-solid fa-search"></i> 查询</button>
+                    <button class="btn"><i class="fa-solid fa-rotate-right"></i> 重置</button>
+                </div>
+
+                <div class="data-table-wrapper" style="flex:1">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 50px;">序号</th>
+                                <th style="width: 80px;">预警等级</th>
+                                <th style="width: 220px;">企业名称</th>
+                                <th style="width: 140px;">变更类型</th>
+                                <th style="width: 100px;">变更日期</th>
+                                <th style="width: 250px;">变更前内容</th>
+                                <th style="width: 280px;">变更后内容</th>
+                                <th style="width: 90px;">确认状态</th>
+                                <th style="width: 130px;">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <!-- JS generate -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="pagination">
+                    <span id="totalCount">共 13 条</span>
+                    <select class="form-control" style="height: 28px; width: 80px;">
+                        <option>10条/页</option>
+                    </select>
+                    <div class="page-btn"><i class="fa-solid fa-angle-left"></i></div>
+                    <div class="page-btn active">1</div>
+                    <div class="page-btn">2</div>
+                    <div class="page-btn">3</div>
+                    <div class="page-btn">4</div>
+                    <div class="page-btn">5</div>
+                    <div class="page-btn"><i class="fa-solid fa-angle-right"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Diff Modal -->
+    <div id="diffModal" class="modal-overlay">
+        <div class="modal" style="width:800px">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-columns" style="color:var(--primary);margin-right:8px"></i>股权变动精确核验 - <span id="diffTitle"></span></h3>
+                <span class="close-btn" onclick="closeModal('diffModal')">&times;</span>
+            </div>
+            <div class="modal-body" id="diffBody"></div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeModal('diffModal')">返回</button>
+                <button class="btn btn-warning" onclick="sendVerify()"><i class="fa-solid fa-paper-plane"></i> 派发核实任务</button>
+                <button class="btn btn-primary" onclick="confirmUpdateModal()"><i class="fa-solid fa-check-double"></i> 核验通过，同步台账</button>
+            </div>
+        </div>
+    </div>
+    <div id="toast"><i class="fa-solid fa-check-circle"></i> <span id="toastMsg"></span></div>
+
+    <script>
+        const changes = [
+            { id: 1, level: 'success', levelText: '利好', enterprise: '泉州市创新投资发展合伙企业（有限合伙）', type: '新增对外投资', date: '2026-04-16', before: '—', after: '被投资企业：前海涌泉南翼（泉州）股权投资基金合伙企业（有限合伙）<br>投资比例：8.00%<br>认缴出资额：8000万元', status: 'unconfirmed' },
+            { id: 2, level: 'primary', levelText: '提示', enterprise: '泉州市产业投资发展有限公司', type: '持股比例下降', date: '2026-04-14', before: '被投资企业：宏芯科技（泉州）有限公司<br>下降前：7.3965%', after: '下降后：7.2608%', status: 'unconfirmed' },
+            { id: 3, level: 'primary', levelText: '提示', enterprise: '泉州市产业投资发展有限公司', type: '持股比例下降', date: '2026-04-09', before: '被投资企业：宏芯科技（泉州）有限公司<br>下降前：7.8359%', after: '下降后：7.3965%', status: 'unconfirmed' },
+            { id: 4, level: 'success', levelText: '利好', enterprise: '福建集英集团有限公司', type: '新增对外投资', date: '2026-04-03', before: '—', after: '被投资企业：泉州市汇贤汽车服务有限公司<br>投资比例：100%<br>认缴出资额：8000万元', status: 'unconfirmed' },
+            { id: 5, level: 'primary', levelText: '提示', enterprise: '福建省晋华集成电路有限公司', type: '股东股份变更', date: '2026-04-01', before: '股份下降：福建省晋江产业发展投资集团有限公司', after: '新增：晋江市集成电路科技投资有限责任公司<br><span style="color:#909399;font-size:12px;">本次涉及的企业均属于福建晋江产投</span>', status: 'unconfirmed' },
+            { id: 6, level: 'primary', levelText: '提示', enterprise: '泉州市国有资产投资经营有限责任公司', type: '持股比例下降', date: '2026-03-17', before: '被投资企业：太仓旭辉成长贰号投资基金合伙企业（有限合伙）<br>下降前：12.9116%', after: '下降后：7.0746%', status: 'confirmed' },
+            { id: 7, level: 'primary', levelText: '提示', enterprise: '泉州金同集成电路投资合伙企业（有限合伙）', type: '合伙人变更', date: '2026-03-06', before: '退出：泉州市南翼置业发展集团有限责任公司', after: '新增：南安武荣产业投资集团有限公司<br><span style="color:#909399;font-size:12px;">本次涉及的企业均属于南翼投资集团</span>', status: 'confirmed' },
+            { id: 8, level: 'primary', levelText: '提示', enterprise: '泉州市金同供应链管理有限公司', type: '经营范围变更', date: '2026-01-21', before: '变更前：一般项目:供应链管理服务;有色金属合金销售;金属材料销售;…', after: '变更后：...销售;成品油批发。（依法须经批准的项目,经相关部门批准后…', status: 'confirmed' },
+            { id: 9, level: 'primary', levelText: '提示', enterprise: '福建集英集团有限公司', type: '企业名称变更', date: '2026-01-20', before: '变更前：福建省集英保安集团有限公司', after: '变更后：福建集英集团有限公司', status: 'confirmed' },
+            { id: 10, level: 'primary', levelText: '提示', enterprise: '泉州市闽侨实业投资有限公司', type: '主要成员变更', date: '2026-01-20', before: '退出：张炳昆', after: '职务变更：许威威', status: 'confirmed' },
+            { id: 11, level: 'primary', levelText: '提示', enterprise: '福建集英集团有限公司', type: '法定代表人、主要成员变更', date: '2026-01-17', before: '原法定代表人: 陈超群<br>退出成员: 陈超群', after: '新法定代表人: 刘金乐<br>新增成员: 刘金乐', status: 'archived' },
+            { id: 12, level: 'primary', levelText: '提示', enterprise: '福建集英集团有限公司', type: '经营范围变更', date: '2026-01-17', before: '变更前：对保安服务业、汽车维修业、物业管理业等...法规…', after: '变更后：一般项目:以自有资金从事投资活动;社会经济咨询服务...设…', status: 'archived' },
+            { id: 13, level: 'success', levelText: '利好', enterprise: '泉州市创新投资发展合伙企业（有限合伙）', type: '新增对外投资', date: '2026-01-02', before: '—', after: '被投资企业：福建晋江峰尚星智创业投资合伙企业（有限合伙）<br>投资比例：19.3237%<br>认缴出资额：2000万元', status: 'archived' },
+        ];
+
+        function getLevelTag(level, text) {
+            const map = { 'L1': 'danger', 'L2': 'warning', 'L3': 'primary', 'L4': 'info', 'success': 'success', 'primary': 'primary' };
+            const cssClass = map[level] || level;
+            return `<span class="el-tag ${cssClass}">${text}</span>`;
+        }
+
+        function getStatus(status) {
+            const map = {
+                'unconfirmed': '<span class="el-tag danger">未确认</span>',
+                'confirmed': '<span class="el-tag success">已确认</span>',
+                'archived': '<span class="el-tag info">自动归档</span>'
+            };
+            return map[status];
+        }
+        
+        let selectedId = null;
+
+        function openDiff(id) {
+            selectedId = id;
+            const d = changes.find(c => c.id === id);
+            document.getElementById('diffTitle').innerText = d.enterprise;
+            
+            let alertCls = d.level === 'success' ? 'success' : 'primary';
+            let alertMsg = `<strong>【${d.levelText}】${d.type}</strong><br>系统检测到该企业的关键工商信息发生了变动。请仔细核验两侧数据比对。`;
+
+            document.getElementById('diffBody').innerHTML = `
+                <div class="alert-box ${alertCls}"><i class="fa-solid fa-exclamation-circle"></i><div>${alertMsg}</div></div>
+                <div class="diff-layout">
+                    <div class="diff-panel">
+                        <div class="diff-panel-header old"><span>系统台账历史记录</span><span style="font-size:11px;font-weight:normal"><i class="fa-solid fa-database"></i> 检测前快照</span></div>
+                        <div class="diff-panel-body" style="color:#606266">
+                            ${d.before === '—' ? '<div style="color:#999;text-align:center;padding:20px">(无关联历史记录)</div>' : d.before}
+                        </div>
+                    </div>
+                    <div class="diff-arrow"><i class="fa-solid fa-exchange-alt"></i></div>
+                    <div class="diff-panel">
+                        <div class="diff-panel-header new"><span>企查查工商最新数据</span><span style="font-size:11px;font-weight:normal"><i class="fa-solid fa-cloud-download-alt"></i> ${d.date}</span></div>
+                        <div class="diff-panel-body">
+                            ${d.after}
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('diffModal').style.display = 'flex';
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        function showToast(msg) {
+            document.getElementById('toastMsg').innerText = msg;
+            const t = document.getElementById('toast');
+            t.style.opacity = '1';
+            setTimeout(() => t.style.opacity = '0', 3000);
+        }
+
+        function confirmUpdateModal() {
+            if(selectedId) {
+                const d = changes.find(c => c.id === selectedId);
+                d.status = 'confirmed';
+                closeModal('diffModal');
+                
+                // re-render the filtered view
+                const activeTab = document.querySelector('.custom-tab.active');
+                if(activeTab) {
+                    activeTab.click(); 
+                } else {
+                    renderTable(changes);
+                }
+                showToast(d.enterprise + ' 已确认并同步至项目台账');
+            }
+        }
+
+        function sendVerify() {
+            const d = changes.find(c => c.id === selectedId);
+            
+            const newAlert = {
+                id: 'push_' + new Date().getTime(),
+                level: d.level === 'success' ? 'L3' : 'L2',
+                levelText: d.level === 'success' ? '关注' : '重要',
+                class: d.level === 'success' ? 'l3' : 'l2',
+                tag: d.level === 'success' ? 'primary' : 'warning',
+                title: '核实：' + d.type,
+                enterprise: d.enterprise,
+                desc: '人工核查派发：发现潜在风险，需要专人回访判定。变动参考：' + d.after.replace(/<[^>]+>/g, ' '),
+                time: new Date().toLocaleString(),
+                deadline: '3个工作日',
+                targets: '项目经理、核查组',
+                channels: ['钉钉'],
+                status: 'pending'
+            };
+            
+            let pushedAlerts = JSON.parse(localStorage.getItem('pushedAlerts') || '[]');
+            pushedAlerts.unshift(newAlert);
+            localStorage.setItem('pushedAlerts', JSON.stringify(pushedAlerts));
+
+            alert('【核实任务派发成功！】\n\n已通过系统工作流同步推送至:\n· 项目经理\n· 预警核查组\n\n涉及: ' + d.enterprise + '\n\n该预警卡片已在【Page4 智能预警系统】工单池中生成，您可随时前往追踪处置进度。');
+            closeModal('diffModal');
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.modal-overlay').forEach(m => m.addEventListener('click',function(e){if(e.target===this)this.style.display='none'}));
+        });
+
+        const tbody = document.getElementById('tableBody');
+        const totalCountSpan = document.getElementById('totalCount');
+
+        function renderTable(data) {
+            if (data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:30px;color:#909399;">暂无匹配的数据</td></tr>';
+                totalCountSpan.innerText = `共 0 条`;
+                return;
+            }
+            tbody.innerHTML = data.map((item, index) => `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${getLevelTag(item.level, item.levelText)}</td>
+                    <td><a href="page5_股权穿透.html?company=${encodeURIComponent(item.enterprise)}" class="text-link">${item.enterprise}</a></td>
+                    <td><strong style="color:#606266">${item.type}</strong></td>
+                    <td>${item.date}</td>
+                    <td style="text-decoration:line-through; color:#f56c6c">${item.before}</td>
+                    <td style="color:#67c23a; font-weight:600">${item.after}</td>
+                    <td>${getStatus(item.status)}</td>
+                    <td>
+                        <div style="display: flex; gap: 5px; align-items: center;">
+                            ${item.status === 'unconfirmed' ? `<button class="btn btn-sm" style="color:var(--primary);border-color:#b3d8ff;background:#ecf5ff" onclick="openDiff(${item.id})"><i class="fa-solid fa-columns"></i> 核验</button>` : ''}
+                            <button class="btn btn-sm" style="color:var(--primary);border:none" onclick="location.href='page5_股权穿透.html?company='+encodeURIComponent(item.enterprise)">查看</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+            totalCountSpan.innerText = `共 ${data.length} 条`;
+        }
+
+        renderTable(changes);
+
+        document.querySelectorAll('.custom-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.custom-tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                
+                const filter = this.getAttribute('data-filter');
+                let filteredData = changes;
+                
+                if (filter === 'equity') {
+                    const equityTypes = ['持股比例下降', '股东股份变更', '合伙人变更'];
+                    filteredData = changes.filter(item => equityTypes.includes(item.type));
+                } else if (filter === 'invest') {
+                    filteredData = changes.filter(item => item.type === '新增对外投资');
+                } else if (filter === 'biz') {
+                    const bizTypes = ['经营范围变更', '企业名称变更', '主要成员变更', '法定代表人、主要成员变更'];
+                    filteredData = changes.filter(item => bizTypes.includes(item.type));
+                }
+                
+                renderTable(filteredData);
+            });
+        });
+    </script>
+</body>
+</html>

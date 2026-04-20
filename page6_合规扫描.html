@@ -1,0 +1,304 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>合规风险扫描 - 泉州发展集团股权监管平台</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Common */
+                :root {
+            --sidebar-bg: #2b2f3a;
+            --sidebar-text: #bfcbd9;
+            --primary: #409EFF;
+            --danger: #F56C6C;
+            --warning: #E6A23C;
+            --success: #67C23A;
+            --info: #909399;
+            --body-bg: #f2f3f8;
+            --text-main: #333;
+            --text-regular: #606266;
+            --text-secondary: #909399;
+            --border: #ebeef5;
+        }
+        body { display: flex; height: 100vh; overflow: hidden; background: var(--body-bg); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        a { text-decoration: none; color: inherit; }
+        ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-thumb { background: #c0c4cc; border-radius: 3px; }
+        .sidebar { width: 220px; background: var(--sidebar-bg); height: 100%; flex-shrink: 0; overflow-y: auto; }
+        .sidebar-logo { height: 60px; display: flex; align-items: center; padding: 0 20px; border-bottom: 1px solid #1f2229; }
+        .sidebar-logo .logo-icon { background: #e6a23c; color: #fff; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 18px; border-radius: 4px; margin-right: 10px; }
+        .sidebar-logo span { color: #fff; font-size: 15px; font-weight: bold; letter-spacing: 1px; }
+        .menu-item { padding: 14px 20px; color: var(--sidebar-text); display: flex; align-items: center; cursor: pointer; font-size: 14px; transition: background .2s; }
+        .menu-item.sub { padding-left: 45px; background: #1f2229; }
+        .menu-item i.icon { margin-right: 12px; width: 16px; text-align: center; font-size: 15px; }
+        .menu-item i.arrow { margin-left: auto; font-size: 12px; }
+        .menu-item:hover { background: #263445; }
+        .menu-item.active { background: #eaf3ff; color: var(--primary); border-left: 4px solid var(--primary); }
+        .menu-item.active i { color: var(--primary); }
+        .menu-item.open { background: #263445; }
+        .main-wrapper { flex: 1; display: flex; flex-direction: column; min-width: 0; height: 100%; }
+        .header { height: 50px; background: #fff; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; flex-shrink: 0; }
+        .header-left { display: flex; align-items: center; gap: 15px; }
+        .header-right { display: flex; align-items: center; gap: 15px; }
+        .bi-btn { border: 1px solid #e6a23c; color: #e6a23c; background: transparent; padding: 4px 14px; border-radius: 15px; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+        .user-info { display: flex; align-items: center; gap: 8px; font-size: 12px; border-left: 1px solid #eee; padding-left: 15px; }
+        .avatar { width: 28px; height: 28px; background: #e0e0e0; border-radius: 4px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+        .tags-view { height: 34px; background: #fff; border-bottom: 1px solid #d8dce5; box-shadow: 0 1px 3px rgba(0,0,0,.05); display: flex; align-items: center; padding: 0 15px; gap: 8px; flex-shrink: 0; }
+        .tag { display: inline-flex; align-items: center; height: 26px; border: 1px solid #d8dce5; color: #495060; background: #fff; padding: 0 8px; font-size: 12px; border-radius: 2px; cursor: pointer; gap: 4px; }
+        .tag.active { background-color: #409EFF; color: #fff; border-color: #409EFF; }
+        .tag.active::before { content: ''; background: #fff; display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 4px; }
+        .app-main { padding: 15px 20px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; }
+        .card { background: #fff; border-radius: 4px; border: 1px solid var(--border); }
+        .btn { border: 1px solid #dcdfe6; height: 32px; padding: 0 14px; border-radius: 4px; background: #fff; cursor: pointer; font-size: 13px; transition: all .2s; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+        .btn:hover { color: var(--primary); border-color: #c6e2ff; background: #ecf5ff; }
+        .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .btn-primary:hover { background: #66b1ff; border-color: #66b1ff; color: #fff; }
+        .btn-sm { height: 28px; padding: 0 10px; font-size: 12px; }
+        .form-control { border: 1px solid #dcdfe6; height: 32px; padding: 0 10px; border-radius: 4px; outline: none; font-size: 13px; color: #606266; }
+        .form-control:focus { border-color: var(--primary); }
+        
+        .stat-banner { display: flex; gap: 15px; }
+        .stat-card { flex: 1; background: #fff; border-radius: 10px; padding: 20px; display: flex; align-items: center; position: relative; overflow: hidden; border: 1px solid #ebeef5; box-shadow: 0 4px 20px rgba(0,0,0,0.03); transition: all 0.3s; cursor: pointer; }
+        .stat-card:hover { transform: translateY(-4px); box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+        .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; opacity: 0; transition: opacity .3s; }
+        .stat-card:hover::before { opacity: 1; }
+        .stat-icon-wrapper { flex-shrink: 0; width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; margin-right: 16px; }
+        .stat-info { flex: 1; }
+        .stat-info .st { font-size: 13px; color: var(--text-secondary); margin-bottom: 6px; font-weight: 500; }
+        .stat-info .sv { font-size: 28px; font-weight: bold; line-height: 1; }
+        .stat-card.danger .stat-icon-wrapper { background: linear-gradient(135deg, #fef0f0, #fde2e2); color: #f56c6c; }
+        .stat-card.danger:hover::before { background: linear-gradient(90deg, #f56c6c, #fbc4c4); }
+        .stat-card.warning .stat-icon-wrapper { background: linear-gradient(135deg, #fdf6ec, #faecd8); color: #e6a23c; }
+        .stat-card.warning:hover::before { background: linear-gradient(90deg, #e6a23c, #f3d19e); }
+        .stat-card.success .stat-icon-wrapper { background: linear-gradient(135deg, #f0f9eb, #e1f3d8); color: #67c23a; }
+        .stat-card.success:hover::before { background: linear-gradient(90deg, #67c23a, #95d475); }
+        .stat-card.primary .stat-icon-wrapper { background: linear-gradient(135deg, #ecf5ff, #d9ecff); color: #409eff; }
+        .stat-card.primary:hover::before { background: linear-gradient(90deg, #409eff, #66b1ff); }
+
+        .filter-bar { padding: 15px 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; border-bottom: 1px solid var(--border); }
+        .el-tag { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+        .el-tag.danger { background: #fef0f0; color: #f56c6c; border: 1px solid #fde2e2; }
+        .el-tag.warning { background: #fdf6ec; color: #e6a23c; border: 1px solid #faecd8; }
+        .el-tag.success { background: #f0f9eb; color: #67c23a; border: 1px solid #e1f3d8; }
+
+        /* Pagination */
+        .pagination { padding: 12px 20px; display: flex; align-items: center; justify-content: flex-end; gap: 10px; font-size: 13px; color: #606266; border-top: 1px solid var(--border); }
+        .page-btn { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border: 1px solid #dcdfe6; border-radius: 3px; background: #fff; cursor: pointer; font-size: 12px; }
+        .page-btn.active { background: #409eff; color: #fff; border-color: #409eff; }
+
+        /* Grid */
+        .risk-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; padding: 15px 0; }
+        
+        .risk-card { background: #fff; border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); display: flex; flex-direction: column; overflow: hidden; transition: box-shadow 0.2s; }
+        .risk-card:hover { box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+        
+        .risk-card.high { border-left: 4px solid var(--danger); }
+        .risk-card.medium { border-left: 4px solid var(--warning); }
+        .risk-card.low { border-left: 4px solid var(--success); }
+        
+        .rc-header { padding: 15px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .rc-title { font-weight: bold; font-size: 15px; color: #333; }
+        
+        .rc-body { padding: 15px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px 20px; }
+        .risk-item { display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0; border-bottom: 1px dashed #ebeef5; }
+        .risk-item .label { color: #606266; }
+        .risk-item .val.safe { color: var(--success); }
+        .risk-item .val.warn { color: var(--warning); }
+        .risk-item .val.danger { color: var(--danger); font-weight: bold; }
+        
+        .rc-footer { padding: 12px 15px; background: #fafafa; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #909399; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <!-- Sidebar identical config -->
+        <div class="sidebar-logo">
+            <div class="logo-icon">Z</div>
+            <span>泉州发展集团</span>
+        </div>
+        <div class="menu-item open">
+            <i class="fa-solid fa-landmark icon"></i> 股权监管平台
+            <i class="fa-solid fa-angle-down arrow"></i>
+        </div>
+         <a href="index.html" class="menu-item sub">
+            <i class="fa-solid fa-sitemap icon"></i> 权属企业总览
+        </a>
+        <a href="page2_企业信息.html" class="menu-item sub">
+            <i class="fa-solid fa-building icon"></i> 企业信息同步
+        </a>
+        <a href="page3_股权监控.html" class="menu-item sub">
+            <i class="fa-solid fa-chart-line icon"></i> 股权变动监控
+        </a>
+        <a href="page4_智能预警.html" class="menu-item sub">
+            <i class="fa-solid fa-bell icon"></i> 智能预警系统
+        </a>
+        <a href="page5_股权穿透.html" class="menu-item sub">
+            <i class="fa-solid fa-project-diagram icon"></i> 股权穿透可视化
+        </a>
+        <a href="page6_合规扫描.html" class="menu-item sub active">
+            <i class="fa-solid fa-shield-halved icon"></i> 合规风险扫描
+        </a>
+        <a href="page7_月度报告.html" class="menu-item sub">
+            <i class="fa-solid fa-file-lines icon"></i> 月度报告中心
+        </a>
+    </div>
+
+    <div class="main-wrapper">
+        <div class="header">
+            ...
+            <div class="header-left">
+                <span style="font-size:13px;color:#606266">
+                    <i class="fa-solid fa-angle-right" style="margin:0 8px;color:#ccc"></i> 
+                    股权监管平台 
+                    <i class="fa-solid fa-angle-right" style="margin:0 8px;color:#ccc"></i> 
+                    <b>合规风险扫描</b>
+                </span>
+            </div>
+            <div class="header-right">
+                <button class="bi-btn">
+                    <i class="fa-solid fa-chart-pie"></i> 进入BI驾驶舱
+                </button>
+                <div class="user-info">
+                    <div class="avatar"><i class="fa-solid fa-user" style="padding:6px;color:#aaa"></i></div>
+                    <div>
+                        <div style="font-weight:600;color:#333">系统管理员</div>
+                        <div style="color:#aaa;font-size:10px">投资部</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tags-view">
+            <span class="tag"><i class="fa-solid fa-house" style="font-size:10px"></i> 首页</span>
+            <span class="tag active">合规风险扫描</span>
+        </div>
+
+        <div class="app-main">
+            <div class="stat-banner">
+                <div class="stat-card success">
+                    <div class="stat-icon-wrapper"><i class="fa-solid fa-shield-check"></i></div>
+                    <div class="stat-info">
+                        <div class="st">低风险企业</div>
+                        <div class="sv">248</div>
+                    </div>
+                </div>
+                <div class="stat-card warning">
+                    <div class="stat-icon-wrapper"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                    <div class="stat-info">
+                        <div class="st">中等风险企业</div>
+                        <div class="sv">18</div>
+                    </div>
+                </div>
+                <div class="stat-card danger">
+                    <div class="stat-icon-wrapper"><i class="fa-solid fa-radiation"></i></div>
+                    <div class="stat-info">
+                        <div class="st">高风险企业</div>
+                        <div class="sv">5</div>
+                    </div>
+                </div>
+                <div class="stat-card primary">
+                    <div class="stat-icon-wrapper"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                    <div class="stat-info">
+                        <div class="st">最近全局扫描</div>
+                        <div class="sv" style="font-size:20px; margin-top:5px;">2026-04-10</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="padding: 0 20px;">
+                <div class="filter-bar" style="border-bottom:none; padding:15px 0;">
+                    <input type="text" class="form-control" placeholder="搜索企业名称" style="width:220px">
+                    <select class="form-control" style="width:120px">
+                        <option>风险等级</option>
+                        <option>高风险</option>
+                        <option>中风险</option>
+                        <option>低风险</option>
+                    </select>
+                    <select class="form-control" style="width:120px">
+                        <option>异常类型</option>
+                        <option>经营异常</option>
+                        <option>行政处罚</option>
+                        <option>司法涉诉</option>
+                    </select>
+                    <button class="btn btn-primary"><i class="fa-solid fa-search"></i> 查询</button>
+                    <button class="btn"><i class="fa-solid fa-rotate-right"></i> 重置</button>
+                    
+                    <button class="btn btn-primary" style="margin-left:auto; background:#1890ff; border:none; box-shadow:0 2px 6px rgba(24,144,255,0.3)"><i class="fa-solid fa-radar"></i> 一键全量扫描</button>
+                </div>
+            </div>
+
+            <div class="risk-grid" id="riskGrid">
+                <!-- JS insert cards -->
+            </div>
+            
+            <div class="pagination" style="background:#fff; border-radius:4px; margin-top:0;">
+                <span>共 271 家企业</span>
+                <select class="form-control" style="height: 28px; width: 80px;">
+                    <option>10条/页</option>
+                </select>
+                <div class="page-btn"><i class="fa-solid fa-angle-left"></i></div>
+                <div class="page-btn active">1</div>
+                <div class="page-btn">2</div>
+                <div class="page-btn">3</div>
+                <div class="page-btn"><i class="fa-solid fa-angle-right"></i></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const riskData = [
+            { name: '泉州市金同供应链管理有限公司', riskLevel: 'high', risks: { abnormal: true, penalty: 1, lawsuit: 3, frozen: false, dishonest: false, mortgage: false }, lastScan: '2026-04-10', nextScan: '2026-05-10' },
+            { name: '泉州市商业保理有限责任公司', riskLevel: 'medium', risks: { abnormal: false, penalty: false, lawsuit: 2, frozen: 1, dishonest: false, mortgage: false }, lastScan: '2026-04-10', nextScan: '2026-05-10' },
+            { name: '泉州市产业投资发展有限公司', riskLevel: 'medium', risks: { abnormal: false, penalty: 2, lawsuit: 1, frozen: false, dishonest: false, mortgage: 1 }, lastScan: '2026-04-10', nextScan: '2026-05-10' },
+            { name: '泉州国贸集团有限公司', riskLevel: 'low', risks: { abnormal: false, penalty: false, lawsuit: false, frozen: false, dishonest: false, mortgage: false }, lastScan: '2026-04-10', nextScan: '2026-05-10' },
+            { name: '泉州银行股份有限公司', riskLevel: 'low', risks: { abnormal: false, penalty: false, lawsuit: 2, frozen: false, dishonest: false, mortgage: false }, lastScan: '2026-04-08', nextScan: '2026-05-08' },
+            { name: '福建省五建建设集团有限公司', riskLevel: 'low', risks: { abnormal: false, penalty: false, lawsuit: 1, frozen: false, dishonest: false, mortgage: false }, lastScan: '2026-04-10', nextScan: '2026-05-10' },
+        ];
+
+        function getLevelConfig(level) {
+            if (level === 'high') return { text: '高风险', cls: 'danger', icon: '🔴' };
+            if (level === 'medium') return { text: '中风险', cls: 'warning', icon: '🟡' };
+            return { text: '低风险', cls: 'success', icon: '🟢' };
+        }
+
+        function formatRiskVal(type, val) {
+            if (val === false || val === 0) return `<span class="val safe">✅ 无</span>`;
+            if (type === 'abnormal') return `<span class="val danger">🔴 列入名录</span>`;
+            if (type === 'frozen') return `<span class="val danger">🔴 冻结中</span>`;
+            if (type === 'dishonest') return `<span class="val danger">🔴 是</span>`;
+            if (type === 'lawsuit' && val > 2) return `<span class="val danger">🔴 ${val}件</span>`;
+            return `<span class="val warn">🟡 ${val + (type==='mortgage'?'笔':'件')}</span>`;
+        }
+
+        const grid = document.getElementById('riskGrid');
+        grid.innerHTML = riskData.map(item => {
+            const conf = getLevelConfig(item.riskLevel);
+            return `
+            <div class="risk-card ${item.riskLevel}">
+                <div class="rc-header">
+                    <span class="rc-title">${item.name}</span>
+                    <span class="el-tag ${conf.cls}">${conf.text}</span>
+                </div>
+                <div class="rc-body">
+                    <div class="risk-item"><span class="label">经营异常</span> ${formatRiskVal('abnormal', item.risks.abnormal)}</div>
+                    <div class="risk-item"><span class="label">行政处罚</span> ${formatRiskVal('penalty', item.risks.penalty)}</div>
+                    <div class="risk-item"><span class="label">司法涉诉</span> ${formatRiskVal('lawsuit', item.risks.lawsuit)}</div>
+                    <div class="risk-item"><span class="label">股权冻结</span> ${formatRiskVal('frozen', item.risks.frozen)}</div>
+                    <div class="risk-item"><span class="label">失信被执行</span> ${formatRiskVal('dishonest', item.risks.dishonest)}</div>
+                    <div class="risk-item"><span class="label">动产抵押</span> ${formatRiskVal('mortgage', item.risks.mortgage)}</div>
+                </div>
+                <div class="rc-footer">
+                    <div>
+                        <i class="fa-solid fa-clock-rotate-left"></i> 上次扫描：${item.lastScan} &nbsp;&nbsp;|&nbsp;&nbsp; 下次评估：${item.nextScan}
+                    </div>
+                    <div>
+                        <button class="btn btn-sm" onclick="location.href='page6_1_风险详情.html?company='+encodeURIComponent('${item.name}')+'&level=${item.riskLevel}'">详情</button>
+                        <button class="btn btn-sm btn-primary" style="margin-left:5px">立即重扫</button>
+                    </div>
+                </div>
+            </div>`;
+        }).join('');
+    </script>
+</body>
+</html>

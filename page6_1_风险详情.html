@@ -1,0 +1,305 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>风险排查多维档案 - 泉州发展集团股权监管平台</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --sidebar-bg: #2b2f3a;
+            --sidebar-text: #bfcbd9;
+            --primary: #409EFF;
+            --danger: #F56C6C;
+            --warning: #E6A23C;
+            --success: #67C23A;
+            --info: #909399;
+            --body-bg: #f2f3f8;
+            --text-main: #333;
+            --text-regular: #606266;
+            --text-secondary: #909399;
+            --border: #ebeef5;
+        }
+        body { display: flex; height: 100vh; overflow: hidden; background: var(--body-bg); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        a { text-decoration: none; color: inherit; }
+        ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-thumb { background: #c0c4cc; border-radius: 3px; }
+        
+        /* Layout */
+        .sidebar { width: 220px; background: var(--sidebar-bg); height: 100%; flex-shrink: 0; overflow-y: auto; }
+        .sidebar-logo { height: 60px; display: flex; align-items: center; padding: 0 20px; border-bottom: 1px solid #1f2229; }
+        .sidebar-logo .logo-icon { background: #e6a23c; color: #fff; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 18px; border-radius: 4px; margin-right: 10px; }
+        .sidebar-logo span { color: #fff; font-size: 15px; font-weight: bold; letter-spacing: 1px; }
+        .menu-item { padding: 14px 20px; color: var(--sidebar-text); display: flex; align-items: center; cursor: pointer; font-size: 14px; transition: background .2s; }
+        .menu-item.sub { padding-left: 45px; background: #1f2229; }
+        .menu-item i.icon { margin-right: 12px; width: 16px; text-align: center; font-size: 15px; }
+        .menu-item i.arrow { margin-left: auto; font-size: 12px; }
+        .menu-item.active { background: #eaf3ff; color: var(--primary); border-left: 4px solid var(--primary); }
+        .menu-item.active i { color: var(--primary); }
+        .menu-item.open { background: #263445; }
+        
+        .main-wrapper { flex: 1; display: flex; flex-direction: column; min-width: 0; height: 100%; }
+        .header { height: 50px; background: #fff; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; flex-shrink: 0; }
+        .header-left { display: flex; align-items: center; gap: 15px; }
+        .header-right { display: flex; align-items: center; gap: 15px; }
+        .bi-btn { border: 1px solid #e6a23c; color: #e6a23c; background: transparent; padding: 4px 14px; border-radius: 15px; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+        .user-info { display: flex; align-items: center; gap: 8px; font-size: 12px; border-left: 1px solid #eee; padding-left: 15px; }
+        .avatar { width: 28px; height: 28px; background: #e0e0e0; border-radius: 4px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+        
+        .tags-view { height: 34px; background: #fff; border-bottom: 1px solid #d8dce5; box-shadow: 0 1px 3px rgba(0,0,0,.05); display: flex; align-items: center; padding: 0 15px; gap: 8px; flex-shrink: 0; }
+        .tag { display: inline-flex; align-items: center; height: 26px; border: 1px solid #d8dce5; color: #495060; background: #fff; padding: 0 8px; font-size: 12px; border-radius: 2px; cursor: pointer; gap: 4px; }
+        .tag.active { background-color: #409EFF; color: #fff; border-color: #409EFF; }
+        .tag.active::before { content: ''; background: #fff; display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 4px; }
+        
+        .app-main { padding: 15px 20px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; }
+        
+        /* Components */
+        .card { background: #fff; border-radius: 6px; border: 1px solid var(--border); box-shadow: 0 2px 10px rgba(0,0,0,0.02); }
+        .btn { border: 1px solid #dcdfe6; height: 32px; padding: 0 14px; border-radius: 4px; background: #fff; cursor: pointer; font-size: 13px; transition: all .2s; display: inline-flex; align-items: center; gap: 5px; }
+        .btn:hover { color: var(--primary); border-color: #c6e2ff; background: #ecf5ff; }
+        
+        .el-tag { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 4px; font-size: 13px; font-weight: 500; }
+        .el-tag.danger { background: #fef0f0; color: #f56c6c; border: 1px solid #fde2e2; }
+        .el-tag.warning { background: #fdf6ec; color: #e6a23c; border: 1px solid #faecd8; }
+        .el-tag.success { background: #f0f9eb; color: #67c23a; border: 1px solid #e1f3d8; }
+
+        /* Specific Page Design */
+        .hero { padding: 20px 25px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+        .hero-title-box { display: flex; flex-direction: column; gap: 8px; }
+        .hero-title { font-size: 22px; font-weight: bold; color: var(--text-main); display: flex; align-items: center; gap: 15px; }
+        .hero-subtitle { font-size: 13px; color: var(--text-secondary); }
+        
+        .content-layout { display: flex; background: #fff; border-radius: 0 0 6px 6px; min-height: 500px; }
+        .vertical-tabs { width: 180px; border-right: 1px solid var(--border); background: #fafafa; padding: 15px 0; flex-shrink: 0; }
+        .v-tab-item { padding: 12px 20px; font-size: 14px; color: var(--text-regular); cursor: pointer; transition: all .2s; display: flex; justify-content: space-between; align-items: center; border-left: 3px solid transparent; }
+        .v-tab-item:hover { background: #f0f2f5; }
+        .v-tab-item.active { background: #fff; color: var(--primary); font-weight: bold; border-left-color: var(--primary); }
+        .badge { background: #e0e0e0; color: #fff; padding: 2px 6px; border-radius: 10px; font-size: 12px; font-weight: normal; }
+        .badge.has-risk { background: var(--danger); }
+        
+        .tab-content { flex: 1; padding: 20px 25px; overflow-x: auto; }
+        
+        /* Table */
+        .data-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        .data-table th { background: #f5f7fa; padding: 12px 15px; font-size: 13px; color: var(--text-secondary); text-align: left; border-bottom: 1px solid var(--border); font-weight: 500; white-space: nowrap; }
+        .data-table td { padding: 14px 15px; font-size: 13px; color: var(--text-main); border-bottom: 1px solid #ebeef5; line-height: 1.5; }
+        .data-table tr:hover td { background: #fcfcfd; }
+        .link-text { color: var(--primary); cursor: pointer; }
+        .link-text:hover { text-decoration: underline; }
+
+        .empty-state { padding: 60px 0; text-align: center; color: var(--text-secondary); display: flex; flex-direction: column; align-items: center; gap: 15px; }
+        .empty-icon { font-size: 48px; color: #c0c4cc; }
+        .empty-icon.safe { color: var(--success); opacity: 0.8; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon">Z</div>
+            <span>泉州发展集团</span>
+        </div>
+        <div class="menu-item open">
+            <i class="fa-solid fa-landmark icon"></i> 股权监管平台
+            <i class="fa-solid fa-angle-down arrow"></i>
+        </div>
+        <a href="index.html" class="menu-item sub">
+            <i class="fa-solid fa-sitemap icon"></i> 权属企业总览
+        </a>
+        <a href="page2_企业信息.html" class="menu-item sub">
+            <i class="fa-solid fa-building icon"></i> 企业信息同步
+        </a>
+        <a href="page8_企业档案.html" class="menu-item sub">
+            <i class="fa-solid fa-address-card icon"></i> 企业全景档案
+        </a>
+        <a href="page3_股权监控.html" class="menu-item sub">
+            <i class="fa-solid fa-chart-line icon"></i> 股权变动监控
+        </a>
+        <a href="page4_智能预警.html" class="menu-item sub">
+            <i class="fa-solid fa-bell icon"></i> 智能预警系统
+        </a>
+        <a href="page5_股权穿透.html" class="menu-item sub">
+            <i class="fa-solid fa-project-diagram icon"></i> 股权穿透可视化
+        </a>
+        <a href="page6_合规扫描.html" class="menu-item sub active">
+            <i class="fa-solid fa-shield-halved icon"></i> 合规风险扫描
+        </a>
+        <a href="page7_月度报告.html" class="menu-item sub">
+            <i class="fa-solid fa-file-lines icon"></i> 月度报告中心
+        </a>
+    </div>
+
+    <div class="main-wrapper">
+        <div class="header">
+            <div class="header-left">
+                <span style="font-size:13px;color:#606266">
+                    <i class="fa-solid fa-angle-right" style="margin:0 8px;color:#ccc"></i> 
+                    <a href="page6_合规扫描.html">合规风险扫描</a> 
+                    <i class="fa-solid fa-angle-right" style="margin:0 8px;color:#ccc"></i> 
+                    <b>风险多维度排查档案</b>
+                </span>
+            </div>
+            <div class="header-right">
+                <button class="bi-btn"><i class="fa-solid fa-chart-pie"></i> 进入BI驾驶舱</button>
+                <div class="user-info">
+                    <div class="avatar"><i class="fa-solid fa-user" style="padding:6px;color:#aaa"></i></div>
+                    <div>
+                        <div style="font-weight:600;color:#333">系统管理员</div>
+                        <div style="color:#aaa;font-size:10px">投资部</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tags-view">
+            <span class="tag"><i class="fa-solid fa-house" style="font-size:10px"></i> 首页</span>
+            <span class="tag" onclick="location.href='page6_合规扫描.html'">合规风险扫描</span>
+            <span class="tag active">风险多维度排查档案</span>
+        </div>
+
+        <div class="app-main">
+            <button class="btn" style="width:100px; margin-bottom:-5px;" onclick="history.back()"><i class="fa-solid fa-arrow-left"></i> 返回列表</button>
+            
+            <div class="card">
+                <div class="hero">
+                    <div class="hero-title-box">
+                        <div class="hero-title">
+                            <span id="pageCompany">泉州市金同供应链管理有限公司</span>
+                            <span id="pageLevel" class="el-tag danger" style="padding: 4px 12px; font-size:14px;"><i class="fa-solid fa-radiation" style="margin-right:5px"></i> 高风险</span>
+                        </div>
+                        <div class="hero-subtitle">
+                            统一社会信用代码: <span style="font-family:monospace; margin-right:20px;">91350500MACHX4H84X</span>
+                            上次全量核查时间: <span>2026-04-10 14:32:01</span>
+                            <span class="link-text" style="margin-left:20px;" onclick="location.href='page8_企业档案.html?company='+encodeURIComponent(document.getElementById('pageCompany').innerText)"><i class="fa-solid fa-external-link-alt"></i> 企业全景档案</span>
+                        </div>
+                    </div>
+                    <div>
+                        <button class="btn btn-primary" onclick="alert('执行重新发起强制接口调用扫描！')"><i class="fa-solid fa-radar"></i> 重新排查</button>
+                    </div>
+                </div>
+                
+                <div class="content-layout">
+                    <div class="vertical-tabs" id="tabList">
+                        <div class="v-tab-item active" data-tab="tab-abnormal">经营异常 <span class="badge has-risk">1</span></div>
+                        <div class="v-tab-item" data-tab="tab-penalty">行政处罚 <span class="badge has-risk">1</span></div>
+                        <div class="v-tab-item" data-tab="tab-lawsuit">司法涉诉 <span class="badge has-risk">3</span></div>
+                        <div class="v-tab-item" data-tab="tab-frozen">股权冻结 <span class="badge">0</span></div>
+                        <div class="v-tab-item" data-tab="tab-dishonest">失信被执行 <span class="badge">0</span></div>
+                        <div class="v-tab-item" data-tab="tab-mortgage">动产抵押 <span class="badge">0</span></div>
+                    </div>
+                    
+                    <div class="tab-content" id="tabContent">
+                        <!-- Dynamic content loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Data & View Logic -->
+    <script>
+        const mockData = {
+            'tab-abnormal': {
+                title: '经营异常名录排查',
+                count: 1,
+                columns: ['列入异常名录原因', '列入日期', '作出决定机关'],
+                rows: [
+                    ['通过登记的住所或者经营场所无法取得联系', '2026-02-15', '泉州市丰泽区市场监督管理局']
+                ]
+            },
+            'tab-penalty': {
+                title: '行政处罚排查',
+                count: 1,
+                columns: ['决定书文号', '违法违规行为类型', '处罚结果', '处罚机关', '决定日期'],
+                rows: [
+                    ['泉市监罚决〔2025〕123号', '广告违法行为', '罚款5000元', '泉州市市场监督管理局', '2025-11-20']
+                ]
+            },
+            'tab-lawsuit': {
+                title: '司法涉诉排查',
+                count: 3,
+                columns: ['案号', '案由', '诉讼身份', '涉案金额', '案件状态', '开庭日期'],
+                rows: [
+                    ['（2026）闽0502民初412号', '买卖合同纠纷', '<span class="el-tag danger">被告</span>', '￥350,000.00', '一审审理中', '2026-03-10'],
+                    ['（2025）闽0502民初9980号', '承揽合同纠纷', '<span class="el-tag danger">被告</span>', '￥128,500.00', '一审判决', '2025-12-05'],
+                    ['（2024）闽05民终1100号', '劳动争议纠纷', '<span class="el-tag primary">上诉人/原告</span>', '—', '二审结案', '2024-08-20']
+                ]
+            },
+            'tab-frozen': { title: '股权冻结排查', count: 0, columns: [], rows: [] },
+            'tab-dishonest': { title: '失信被执行排查', count: 0, columns: [], rows: [] },
+            'tab-mortgage': { title: '动产抵押排查', count: 0, columns: [], rows: [] }
+        };
+
+        function renderTable(tabId) {
+            const data = mockData[tabId];
+            const container = document.getElementById('tabContent');
+            
+            if (data.count === 0) {
+                container.innerHTML = `
+                    <div style="font-size: 16px; font-weight: bold; margin-bottom: 20px;">${data.title}</div>
+                    <div class="empty-state">
+                        <i class="fa-solid fa-circle-check empty-icon safe"></i>
+                        <p>该企业未扫描到此项风险维度的异常记录</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let thead = data.columns.map(h => `<th>${h}</th>`).join('');
+            let tbody = data.rows.map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('');
+
+            container.innerHTML = `
+                <div style="font-size: 16px; font-weight: bold; margin-bottom: 20px;">${data.title}（发现 ${data.count} 条记录）</div>
+                <table class="data-table">
+                    <thead><tr>${thead}<th>操作</th></tr></thead>
+                    <tbody>
+                        ${rowToTr(data.rows)}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        // Custom row mapper to add operation column
+        function rowToTr(rows) {
+            return rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}<td><span class="link-text">查看详情</span></td></tr>`).join('');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            // Read URL Params
+            const urlParams = new URLSearchParams(window.location.search);
+            const comp = urlParams.get('company');
+            const level = urlParams.get('level');
+            
+            if (comp) document.getElementById('pageCompany').innerText = comp;
+            
+            if (level === 'medium') {
+                const el = document.getElementById('pageLevel');
+                el.className = 'el-tag warning';
+                el.innerHTML = '<i class="fa-solid fa-triangle-exclamation" style="margin-right:5px"></i> 中风险';
+            } else if (level === 'low') {
+                const el = document.getElementById('pageLevel');
+                el.className = 'el-tag success';
+                el.innerHTML = '<i class="fa-solid fa-shield-check" style="margin-right:5px"></i> 低风险';
+                // Reset counts for low risk
+                document.querySelectorAll('.badge').forEach(b => {
+                    b.innerText = '0';
+                    b.classList.remove('has-risk');
+                });
+                for(let k in mockData) { mockData[k].count = 0; }
+            }
+
+            // Tab functionality
+            const tabs = document.querySelectorAll('.v-tab-item');
+            tabs.forEach(t => {
+                t.addEventListener('click', function() {
+                    document.querySelector('.v-tab-item.active').classList.remove('active');
+                    this.classList.add('active');
+                    renderTable(this.getAttribute('data-tab'));
+                });
+            });
+
+            // Initial render
+            renderTable('tab-abnormal');
+        });
+    </script>
+</body>
+</html>

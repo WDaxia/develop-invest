@@ -1,0 +1,359 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>企业全景档案 - 泉州发展集团股权监管平台</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --sidebar-bg: #2b2f3a;
+            --sidebar-text: #bfcbd9;
+            --primary: #409EFF;
+            --danger: #F56C6C;
+            --warning: #E6A23C;
+            --success: #67C23A;
+            --info: #909399;
+            --body-bg: #f2f3f8;
+            --text-main: #333;
+            --text-regular: #606266;
+            --text-secondary: #909399;
+            --border: #ebeef5;
+        }
+        body { display: flex; height: 100vh; overflow: hidden; background: var(--body-bg); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        a { text-decoration: none; color: inherit; }
+        ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-thumb { background: #c0c4cc; border-radius: 3px; }
+        .sidebar { width: 220px; background: var(--sidebar-bg); height: 100%; flex-shrink: 0; overflow-y: auto; }
+        .sidebar-logo { height: 60px; display: flex; align-items: center; padding: 0 20px; border-bottom: 1px solid #1f2229; }
+        .sidebar-logo .logo-icon { background: #e6a23c; color: #fff; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 18px; border-radius: 4px; margin-right: 10px; }
+        .sidebar-logo span { color: #fff; font-size: 15px; font-weight: bold; letter-spacing: 1px; }
+        .menu-item { padding: 14px 20px; color: var(--sidebar-text); display: flex; align-items: center; cursor: pointer; font-size: 14px; transition: background .2s; }
+        .menu-item.sub { padding-left: 45px; background: #1f2229; }
+        .menu-item i.icon { margin-right: 12px; width: 16px; text-align: center; font-size: 15px; }
+        .menu-item i.arrow { margin-left: auto; font-size: 12px; }
+        .menu-item:hover { background: #263445; }
+        .menu-item.active { background: #eaf3ff; color: var(--primary); border-left: 4px solid var(--primary); }
+        .menu-item.active i { color: var(--primary); }
+        .menu-item.open { background: #263445; }
+        .main-wrapper { flex: 1; display: flex; flex-direction: column; min-width: 0; height: 100%; }
+        .header { height: 50px; background: #fff; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; flex-shrink: 0; }
+        .header-left { display: flex; align-items: center; gap: 15px; }
+        .header-right { display: flex; align-items: center; gap: 15px; }
+        .bi-btn { border: 1px solid #e6a23c; color: #e6a23c; background: transparent; padding: 4px 14px; border-radius: 15px; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+        .user-info { display: flex; align-items: center; gap: 8px; font-size: 12px; border-left: 1px solid #eee; padding-left: 15px; }
+        .avatar { width: 28px; height: 28px; background: #e0e0e0; border-radius: 4px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+        .tags-view { height: 34px; background: #fff; border-bottom: 1px solid #d8dce5; box-shadow: 0 1px 3px rgba(0,0,0,.05); display: flex; align-items: center; padding: 0 15px; gap: 8px; flex-shrink: 0; }
+        .tag { display: inline-flex; align-items: center; height: 26px; border: 1px solid #d8dce5; color: #495060; background: #fff; padding: 0 8px; font-size: 12px; border-radius: 2px; cursor: pointer; gap: 4px; }
+        .tag.active { background-color: #409EFF; color: #fff; border-color: #409EFF; }
+        .tag.active::before { content: ''; background: #fff; display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 4px; }
+        .app-main { padding: 15px 20px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; }
+        .card { background: #fff; border-radius: 4px; border: 1px solid var(--border); padding: 20px; }
+        
+        .btn { border: 1px solid #dcdfe6; height: 32px; padding: 0 14px; border-radius: 4px; background: #fff; cursor: pointer; font-size: 13px; transition: all .2s; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+        .btn:hover { color: var(--primary); border-color: #c6e2ff; background: #ecf5ff; }
+        .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .btn-primary:hover { background: #66b1ff; border-color: #66b1ff; color: #fff; }
+
+        /* 企业档案特征样式 */
+        .profile-header { display: flex; gap: 20px; align-items: flex-start; margin-bottom: 20px; }
+        .profile-logo { width: 64px; height: 64px; border-radius: 8px; background: linear-gradient(135deg, #1890ff, #096dd9); color: #fff; display: flex; justify-content: center; align-items: center; font-size: 24px; font-weight: bold; flex-shrink: 0; box-shadow: 0 4px 12px rgba(24,144,255,0.3); }
+        .profile-title { flex: 1; }
+        .profile-title h2 { margin: 0 0 10px 0; font-size: 22px; color: var(--text-main); display: flex; align-items: center; gap: 10px; }
+        .profile-status { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 500; background: #f0f9eb; color: #67c23a; border: 1px solid #e1f3d8; }
+        .profile-meta { display: flex; gap: 20px; color: var(--text-regular); font-size: 13px; flex-wrap: wrap; }
+        .profile-meta-item strong { color: var(--text-main); margin-left: 5px; }
+
+        .tabs { border-bottom: 1px solid var(--border); display: flex; gap: 20px; margin-bottom: 20px; }
+        .tab-item { padding: 10px 2px; font-size: 14px; color: var(--text-regular); cursor: pointer; position: relative; font-weight: 500; }
+        .tab-item.active { color: var(--primary); }
+        .tab-item.active::after { content: ''; position: absolute; bottom: -1px; left: 0; right: 0; height: 2px; background: var(--primary); }
+
+        .info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+        .info-card { border: 1px solid var(--border); border-radius: 8px; }
+        .info-card-header { padding: 12px 15px; border-bottom: 1px solid var(--border); background: #fafafa; font-weight: 600; font-size: 14px; color: var(--text-main); display: flex; justify-content: space-between; align-items: center; border-radius: 8px 8px 0 0; }
+        .info-card-body { padding: 15px; }
+
+        .desc-list { display: flex; flex-direction: column; gap: 12px; font-size: 13px; }
+        .desc-item { display: flex; }
+        .desc-label { width: 120px; color: var(--text-secondary); flex-shrink: 0; }
+        .desc-value { flex: 1; color: var(--text-main); font-weight: 500; }
+
+        /* 董监高列表 */
+        .person-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+        .person-item { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid #ebeef5; border-radius: 4px; background: #fafafa; }
+        .person-avatar { width: 36px; height: 36px; border-radius: 50%; background: #e0e0e0; display: flex; align-items: center; justify-content: center; color: #999; }
+        .person-info { flex: 1; }
+        .person-name { font-weight: 600; font-size: 13px; color: #333; margin-bottom: 2px; }
+        .person-role { font-size: 12px; color: var(--text-secondary); }
+
+        .time-box { text-align: center; border-right: 1px solid #ebeef5; padding-right: 15px; margin-right: 15px; display: flex; flex-direction: column; justify-content: center; }
+        .time-month { font-size: 12px; color: #999; }
+        .time-day { font-size: 18px; font-weight: bold; color: var(--primary); }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon">Z</div>
+            <span>泉州发展集团</span>
+        </div>
+        <div class="menu-item open">
+            <i class="fa-solid fa-landmark icon"></i> 股权监管平台
+            <i class="fa-solid fa-angle-down arrow"></i>
+        </div>
+        <a href="index.html" class="menu-item sub">
+            <i class="fa-solid fa-sitemap icon"></i> 权属企业总览
+        </a>
+        <a href="page2_企业信息.html" class="menu-item sub">
+            <i class="fa-solid fa-building icon"></i> 企业信息同步
+        </a>
+        <!-- 新增企业档案菜单项 -->
+        <a href="page8_企业档案.html" class="menu-item sub active">
+            <i class="fa-solid fa-address-card icon"></i> 企业全景档案
+        </a>
+        <a href="page3_股权监控.html" class="menu-item sub">
+            <i class="fa-solid fa-chart-line icon"></i> 股权变动监控
+        </a>
+        <a href="page4_智能预警.html" class="menu-item sub">
+            <i class="fa-solid fa-bell icon"></i> 智能预警系统
+        </a>
+        <a href="page5_股权穿透.html" class="menu-item sub">
+            <i class="fa-solid fa-project-diagram icon"></i> 股权穿透可视化
+        </a>
+        <a href="page6_合规扫描.html" class="menu-item sub">
+            <i class="fa-solid fa-shield-halved icon"></i> 合规风险扫描
+        </a>
+        <a href="page7_月度报告.html" class="menu-item sub">
+            <i class="fa-solid fa-file-lines icon"></i> 月度报告中心
+        </a>
+    </div>
+
+    <div class="main-wrapper">
+        <div class="header">
+            <div class="header-left">
+                <span style="font-size:13px;color:#606266">
+                    <i class="fa-solid fa-angle-right" style="margin:0 8px;color:#ccc"></i> 
+                    股权监管平台 
+                    <i class="fa-solid fa-angle-right" style="margin:0 8px;color:#ccc"></i> 
+                    <b>企业全景档案</b>
+                </span>
+            </div>
+            <div class="header-right">
+                <button class="bi-btn">
+                    <i class="fa-solid fa-chart-pie"></i> 进入BI驾驶舱
+                </button>
+                <div class="user-info">
+                    <div class="avatar"><i class="fa-solid fa-user" style="padding:6px;color:#aaa"></i></div>
+                    <div>
+                        <div style="font-weight:600;color:#333">系统管理员</div>
+                        <div style="color:#aaa;font-size:10px">泉州发展集团投资部</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tags-view">
+            <span class="tag"><i class="fa-solid fa-house" style="font-size:10px"></i> 首页</span>
+            <span class="tag">企业信息同步</span>
+            <span class="tag active">企业全景档案</span>
+        </div>
+
+        <div class="app-main">
+            <!-- 企业头部名片 -->
+            <div class="card">
+                <div class="profile-header">
+                    <div class="profile-logo">新</div>
+                    <div class="profile-title">
+                        <h2>
+                            <span id="p8_title">加载中...</span> 
+                            <span class="profile-status">存续</span>
+                        </h2>
+                        <div class="profile-meta">
+                            <div class="profile-meta-item">统一社会信用代码: <strong id="p8_code">-</strong></div>
+                            <div class="profile-meta-item">法定代表人: <strong id="p8_person">-</strong></div>
+                            <div class="profile-meta-item">认缴资本: <strong id="p8_cap">-</strong></div>
+                            <div class="profile-meta-item">成立日期: <strong>2018-05-11</strong></div>
+                        </div>
+                    </div>
+                    <div>
+                        <button class="btn btn-primary"><i class="fa-solid fa-rotate"></i> 更新企查查数据</button>
+                        <button class="btn" style="margin-left:8px;" onclick="location.href='page5_股权穿透.html'"><i class="fa-solid fa-project-diagram"></i> 股权穿透图谱</button>
+                    </div>
+                </div>
+
+                <div class="tabs">
+                    <div class="tab-item active">基本信息</div>
+                    <div class="tab-item">高管团队</div>
+                    <div class="tab-item">变更记录</div>
+                    <div class="tab-item">风险情报</div>
+                </div>
+
+                <div class="info-grid">
+                    <!-- 左侧：工商详情 -->
+                    <div class="info-card">
+                        <div class="info-card-header">
+                            <span><i class="fa-solid fa-building" style="color:var(--primary);margin-right:5px;"></i> 工商基本信息</span>
+                        </div>
+                        <div class="info-card-body">
+                            <div class="desc-list">
+                                <div class="desc-item">
+                                    <div class="desc-label">企业全称</div>
+                                    <div class="desc-value" id="p8_fullname">加载中...</div>
+                                </div>
+                                <div class="desc-item">
+                                    <div class="desc-label">体系内层级</div>
+                                    <div class="desc-value"><span style="color:var(--primary);background:#ecf5ff;padding:2px 6px;border-radius:4px;font-size:12px;">二级企业</span></div>
+                                </div>
+                                <div class="desc-item">
+                                    <div class="desc-label">直接上级单位</div>
+                                    <div class="desc-value">泉州发展集团有限公司 (100% 全资)</div>
+                                </div>
+                                <div class="desc-item">
+                                    <div class="desc-label">所属行业</div>
+                                    <div class="desc-value">租赁和商务服务业</div>
+                                </div>
+                                <div class="desc-item">
+                                    <div class="desc-label">注册地</div>
+                                    <div class="desc-value">福建省泉州市丰泽区海星街100号</div>
+                                </div>
+                                <div class="desc-item">
+                                    <div class="desc-label">经营范围</div>
+                                    <div class="desc-value" style="color:var(--text-secondary);font-size:12px;line-height:1.6;">
+                                        新能源技术推广服务；合同能源管理；太阳能发电技术服务；风力发电技术服务；储能技术服务；电气机械设备销售等...
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 右侧：高管及核心数据 -->
+                    <div style="display: flex; flex-direction: column; gap: 20px;">
+                        <div class="info-card">
+                            <div class="info-card-header">
+                                <span><i class="fa-solid fa-users" style="color:var(--warning);margin-right:5px;"></i> 主要人员</span>
+                                <a href="#" style="color:var(--primary);font-size:12px;">查看全部董监高</a>
+                            </div>
+                            <div class="info-card-body">
+                                <div class="person-list">
+                                    <div class="person-item">
+                                        <div class="person-avatar">张</div>
+                                        <div class="person-info">
+                                            <div class="person-name">张三</div>
+                                            <div class="person-role">法定代表人 / 董事长</div>
+                                        </div>
+                                    </div>
+                                    <div class="person-item">
+                                        <div class="person-avatar">李</div>
+                                        <div class="person-info">
+                                            <div class="person-name">李四</div>
+                                            <div class="person-role">董事</div>
+                                        </div>
+                                    </div>
+                                    <div class="person-item">
+                                        <div class="person-avatar">王</div>
+                                        <div class="person-info">
+                                            <div class="person-name">王五</div>
+                                            <div class="person-role">监事</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="info-card">
+                            <div class="info-card-header">
+                                <span><i class="fa-solid fa-clock-rotate-left" style="color:var(--success);margin-right:5px;"></i> 近期重大变更动态</span>
+                                <a href="page3_股权监控.html" style="color:var(--primary);font-size:12px;">前往变更监控中心</a>
+                            </div>
+                            <div class="info-card-body" style="padding: 10px 15px;">
+                                <div style="display:flex; padding: 10px 0; border-bottom: 1px dashed #efefef;">
+                                    <div class="time-box">
+                                        <span class="time-day">15</span>
+                                        <span class="time-month">2026-04</span>
+                                    </div>
+                                    <div style="flex:1;">
+                                        <div style="font-size:14px;color:#333;margin-bottom:4px;font-weight:500;">
+                                            新增对外投资 <span style="font-size:11px;color:var(--primary);background:#ecf5ff;padding:1px 4px;border-radius:2px;font-weight:normal;">关注</span>
+                                        </div>
+                                        <div style="font-size:12px;color:var(--text-secondary);">新增投资: 泉州市某某风电科技公司(控股51%)</div>
+                                    </div>
+                                </div>
+                                <div style="display:flex; padding: 10px 0;">
+                                    <div class="time-box">
+                                        <span class="time-day">28</span>
+                                        <span class="time-month">2026-03</span>
+                                    </div>
+                                    <div style="flex:1;">
+                                        <div style="font-size:14px;color:#333;margin-bottom:4px;font-weight:500;">
+                                            法定代表人变更 <span style="font-size:11px;color:#999;background:#f4f4f5;padding:1px 4px;border-radius:2px;font-weight:normal;">常规</span>
+                                        </div>
+                                        <div style="font-size:12px;color:var(--text-secondary);">从 张某旧 变更为 张三</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="data.js?v=2"></script>
+
+    <script>
+        function findInTree(node, name) {
+            let nName = (node.name || "").replace(/<br>/g, '');
+            if (nName === name) return node;
+            if (node.children) {
+                for (let c of node.children) {
+                    let res = findInTree(c, name);
+                    if (res) return res;
+                }
+            }
+            return null;
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            let currentCompany = urlParams.get('company');
+            
+            let ents = window.globalEnterprises || [];
+            let tree = window.globalTreeData || {};
+            
+            if (!currentCompany) {
+                currentCompany = ents.length > 0 ? (ents[0].name || "").replace(/<br>/g, '') : "泉州发展集团有限公司";
+            }
+            
+            let ent = ents.find(e => (e.name || "").replace(/<br>/g, '') === currentCompany);
+            if (!ent) {
+                ent = findInTree(tree, currentCompany);
+            }
+            
+            document.getElementById('p8_title').innerText = currentCompany;
+            document.getElementById('p8_fullname').innerText = currentCompany;
+            
+            if(ent) {
+                document.getElementById('p8_code').innerText = ent.creditCode && ent.creditCode !== '-' ? ent.creditCode : '-';
+                document.getElementById('p8_person').innerText = ent.legalPerson && ent.legalPerson !== '-' ? ent.legalPerson : '-';
+                document.getElementById('p8_cap').innerText = ent.capital && ent.capital !== '-' ? ent.capital : '-';
+                
+                let dateField = document.getElementById('p8_date');
+                if (dateField) {
+                    dateField.innerText = ent.setupDate && ent.setupDate !== '-' ? ent.setupDate : '-';
+                }
+            } else {
+                document.getElementById('p8_code').innerText = '未查询到';
+                document.getElementById('p8_person').innerText = '-';
+                document.getElementById('p8_cap').innerText = '-';
+            }
+            
+            document.querySelectorAll('button').forEach(btn => {
+                if(btn.innerHTML.includes('股权穿透图谱')) {
+                    btn.onclick = () => location.href='page5_股权穿透.html?company=' + encodeURIComponent(currentCompany);
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>

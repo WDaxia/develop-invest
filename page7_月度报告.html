@@ -1,0 +1,429 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>月度报告中心 - 泉州发展集团股权监管平台</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+    <style>
+        /* Common */
+         :root {
+            --sidebar-bg: #2b2f3a;
+            --sidebar-text: #bfcbd9;
+            --primary: #409EFF;
+            --danger: #F56C6C;
+            --warning: #E6A23C;
+            --success: #67C23A;
+            --info: #909399;
+            --body-bg: #f2f3f8;
+            --text-main: #333;
+            --text-regular: #606266;
+            --text-secondary: #909399;
+            --border: #ebeef5;
+        }
+        body { display: flex; height: 100vh; overflow: hidden; background: var(--body-bg); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        a { text-decoration: none; color: inherit; }
+        ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-thumb { background: #c0c4cc; border-radius: 3px; }
+        .sidebar { width: 220px; background: var(--sidebar-bg); height: 100%; flex-shrink: 0; overflow-y: auto; }
+        .sidebar-logo { height: 60px; display: flex; align-items: center; padding: 0 20px; border-bottom: 1px solid #1f2229; }
+        .sidebar-logo .logo-icon { background: #e6a23c; color: #fff; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 18px; border-radius: 4px; margin-right: 10px; }
+        .sidebar-logo span { color: #fff; font-size: 15px; font-weight: bold; letter-spacing: 1px; }
+        .menu-item { padding: 14px 20px; color: var(--sidebar-text); display: flex; align-items: center; cursor: pointer; font-size: 14px; transition: background .2s; }
+        .menu-item.sub { padding-left: 45px; background: #1f2229; }
+        .menu-item i.icon { margin-right: 12px; width: 16px; text-align: center; font-size: 15px; }
+        .menu-item i.arrow { margin-left: auto; font-size: 12px; }
+        .menu-item:hover { background: #263445; }
+        .menu-item.active { background: #eaf3ff; color: var(--primary); border-left: 4px solid var(--primary); }
+        .menu-item.active i { color: var(--primary); }
+        .menu-item.open { background: #263445; }
+        .main-wrapper { flex: 1; display: flex; flex-direction: column; min-width: 0; height: 100%; }
+        .header { height: 50px; background: #fff; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; flex-shrink: 0; }
+        .header-left { display: flex; align-items: center; gap: 15px; }
+        .header-right { display: flex; align-items: center; gap: 15px; }
+        .bi-btn { border: 1px solid #e6a23c; color: #e6a23c; background: transparent; padding: 4px 14px; border-radius: 15px; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+        .user-info { display: flex; align-items: center; gap: 8px; font-size: 12px; border-left: 1px solid #eee; padding-left: 15px; }
+        .avatar { width: 28px; height: 28px; background: #e0e0e0; border-radius: 4px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+        .tags-view { height: 34px; background: #fff; border-bottom: 1px solid #d8dce5; box-shadow: 0 1px 3px rgba(0,0,0,.05); display: flex; align-items: center; padding: 0 15px; gap: 8px; flex-shrink: 0; }
+        .tag { display: inline-flex; align-items: center; height: 26px; border: 1px solid #d8dce5; color: #495060; background: #fff; padding: 0 8px; font-size: 12px; border-radius: 2px; cursor: pointer; gap: 4px; }
+        .tag.active { background-color: #409EFF; color: #fff; border-color: #409EFF; }
+        .tag.active::before { content: ''; background: #fff; display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 4px; }
+        .app-main { padding: 15px 20px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; }
+        
+        .btn { border: 1px solid #dcdfe6; height: 32px; padding: 0 14px; border-radius: 4px; background: #fff; cursor: pointer; font-size: 13px; transition: all .2s; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+        .btn:hover { color: var(--primary); border-color: #c6e2ff; background: #ecf5ff; }
+        .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .btn-primary:hover { background: #66b1ff; border-color: #66b1ff; color: #fff; }
+        .form-control { border: 1px solid #dcdfe6; height: 32px; padding: 0 10px; border-radius: 4px; outline: none; font-size: 13px; color: #606266; }
+        .filter-bar { padding: 15px 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; background: #fff; border: 1px solid var(--border); border-radius: 4px; }
+        .data-table { width: 100%; border-collapse: collapse; }
+        .data-table th { background: #fafafa; padding: 12px 16px; font-size: 12px; color: #909399; text-align: left; border-bottom: 1px solid #ebeef5; font-weight: 600; white-space: nowrap; }
+        .data-table td { padding: 12px 16px; font-size: 13px; color: #606266; border-bottom: 1px solid #f5f5f5; }
+        
+        .el-tag { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+        .el-tag.danger { background: #fef0f0; color: #f56c6c; border: 1px solid #fde2e2; }
+
+        /* Report Specific */
+        .report-page { max-width: 1000px; margin: 0 auto; background: #fff; padding: 40px 60px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); border: 1px solid #ebeef5; }
+        .rp-header { border-bottom: 2px solid #ed1941; padding-bottom: 20px; margin-bottom: 30px; text-align: center; }
+        .rp-title { font-size: 28px; font-weight: bold; color: #333; margin-bottom: 10px; letter-spacing: 2px; }
+        .rp-subtitle { font-size: 14px; color: #666; }
+        
+        .rp-section { margin-bottom: 40px; }
+        .rp-section-title { font-size: 18px; font-weight: bold; color: #333; margin-bottom: 20px; border-left: 4px solid #ed1941; padding-left: 10px; display: flex; align-items: center; }
+        
+        .rp-summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+        .rp-summary-item { background: #fafafa; padding: 20px; border-radius: 4px; text-align: center; border: 1px solid #ebeef5; }
+        .rp-summary-item .num { font-size: 28px; font-weight: bold; color: var(--primary); margin-bottom: 5px; }
+        .rp-summary-item .num.danger { color: var(--danger); }
+        .rp-summary-item .label { font-size: 13px; color: #666; }
+        
+        .chart-row { display: flex; gap: 20px; }
+        .chart-box { flex: 1; height: 350px; background: #fafafa; border-radius: 4px; padding: 15px; }
+        
+        .rp-list { display: flex; flex-direction: column; gap: 10px; }
+        .rp-list-item { padding: 12px 15px; background: #f0f9eb; border: 1px solid #e1f3d8; border-radius: 4px; display: flex; font-size: 13px; gap: 10px; }
+        .rp-list-item.out { background: #fdf6ec; border-color: #faecd8; }
+
+        /* View Toggle System */
+        .view-container { display: none; }
+        .view-container.active { display: block; animation: fadeIn 0.4s; }
+        @keyframes fadeIn { from {opacity: 0; transform: translateY(10px);} to {opacity: 1; transform: translateY(0);} }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <!-- Sidebar identical config -->
+        <div class="sidebar-logo">
+            <div class="logo-icon">Z</div>
+            <span>泉州发展集团</span>
+        </div>
+        <div class="menu-item open">
+            <i class="fa-solid fa-landmark icon"></i> 股权监管平台
+            <i class="fa-solid fa-angle-down arrow"></i>
+        </div>
+         <a href="index.html" class="menu-item sub">
+            <i class="fa-solid fa-sitemap icon"></i> 权属企业总览
+        </a>
+        <a href="page2_企业信息.html" class="menu-item sub">
+            <i class="fa-solid fa-building icon"></i> 企业信息同步
+        </a>
+        <a href="page3_股权监控.html" class="menu-item sub">
+            <i class="fa-solid fa-chart-line icon"></i> 股权变动监控
+        </a>
+        <a href="page4_智能预警.html" class="menu-item sub">
+            <i class="fa-solid fa-bell icon"></i> 智能预警系统
+        </a>
+        <a href="page5_股权穿透.html" class="menu-item sub">
+            <i class="fa-solid fa-project-diagram icon"></i> 股权穿透可视化
+        </a>
+        <a href="page6_合规扫描.html" class="menu-item sub">
+            <i class="fa-solid fa-shield-halved icon"></i> 合规风险扫描
+        </a>
+        <a href="page7_月度报告.html" class="menu-item sub active">
+            <i class="fa-solid fa-file-lines icon"></i> 月度报告中心
+        </a>
+    </div>
+
+    <div class="main-wrapper">
+        <div class="header">
+            ...
+            <div class="header-left">
+                <span style="font-size:13px;color:#606266">
+                    <i class="fa-solid fa-angle-right" style="margin:0 8px;color:#ccc"></i> 
+                    股权监管平台 
+                    <i class="fa-solid fa-angle-right" style="margin:0 8px;color:#ccc"></i> 
+                    <b>月度报告中心</b>
+                </span>
+            </div>
+            <div class="header-right">
+                <button class="bi-btn">
+                    <i class="fa-solid fa-chart-pie"></i> 进入BI驾驶舱
+                </button>
+                <div class="user-info">
+                    <div class="avatar"><i class="fa-solid fa-user" style="padding:6px;color:#aaa"></i></div>
+                    <div>
+                        <div style="font-weight:600;color:#333">系统管理员</div>
+                        <div style="color:#aaa;font-size:10px">投资部</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tags-view">
+            <span class="tag"><i class="fa-solid fa-house" style="font-size:10px"></i> 首页</span>
+            <span class="tag active">月度报告中心</span>
+        </div>
+
+        <div class="app-main">
+            <!-- 视图 A: 月报目录 -->
+            <div id="view-list" class="view-container active">
+                <div class="filter-bar" style="margin-bottom:15px;">
+                    <span style="font-size:14px; font-weight:bold; margin-right:10px;">检索报告</span>
+                    <select class="form-control" style="width:100px">
+                        <option>2026年</option>
+                        <option>2025年</option>
+                    </select>
+                    <select class="form-control" style="width:80px">
+                        <option>全部</option>
+                        <option>4月</option>
+                        <option>3月</option>
+                    </select>
+                    <button class="btn btn-primary" style="margin-left:20px" onclick="alert('报告生成任务已加入后台队列。')"><i class="fa-solid fa-file-invoice"></i> 生成本月报告</button>
+                </div>
+                
+                <div style="background:#fff; border:1px solid #ebeef5; border-radius:4px; padding:20px;">
+                    <div style="font-size:16px; font-weight:bold; margin-bottom:15px; color:#333;"><i class="fa-solid fa-book-bookmark" style="color:var(--primary);margin-right:5px"></i> 月度报告归档台账</div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>报告周期</th>
+                                <th>总变更记录</th>
+                                <th>新增高危预警</th>
+                                <th>系统生成时间</th>
+                                <th>状态标签</th>
+                                <th>相关操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><i class="fa-solid fa-file-contract" style="color:#909399; margin-right:5px"></i> <span style="font-weight:600">2026年04月报告</span></td>
+                                <td>45</td>
+                                <td><span style="color:var(--danger);font-weight:bold">15</span></td>
+                                <td>2026-04-19</td>
+                                <td><span class="el-tag warning" style="color:#e6a23c; background:#fdf6ec; border-color:#faecd8">待总监审阅</span></td>
+                                <td>
+                                    <a href="javascript:void(0)" onclick="showDetail('2026年04月')" style="color:var(--primary);margin-right:10px"><i class="fa-solid fa-eye"></i> 详情</a> 
+                                    <a href="#" style="color:#909399;margin-right:10px"><i class="fa-solid fa-download"></i> 下载 PDF</a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><i class="fa-solid fa-file-contract" style="color:#909399; margin-right:5px"></i> 2026年03月报告</td>
+                                <td>38</td>
+                                <td>10</td>
+                                <td>2026-03-31</td>
+                                <td><span class="el-tag success">主库已归档</span></td>
+                                <td>
+                                    <a href="javascript:void(0)" onclick="showDetail('2026年03月')" style="color:var(--primary);margin-right:10px"><i class="fa-solid fa-eye"></i> 详情</a> 
+                                    <a href="#" style="color:#909399;margin-right:10px"><i class="fa-solid fa-download"></i> 下载 PDF</a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><i class="fa-solid fa-file-contract" style="color:#909399; margin-right:5px"></i> 2026年02月报告</td>
+                                <td>42</td>
+                                <td>12</td>
+                                <td>2026-02-28</td>
+                                <td><span class="el-tag success">主库已归档</span></td>
+                                <td>
+                                    <a href="javascript:void(0)" onclick="showDetail('2026年02月')" style="color:var(--primary);margin-right:10px"><i class="fa-solid fa-eye"></i> 详情</a> 
+                                    <a href="#" style="color:#909399;margin-right:10px"><i class="fa-solid fa-download"></i> 下载 PDF</a>
+                                </td>
+                            </tr>
+                             <tr>
+                                <td><i class="fa-solid fa-file-contract" style="color:#909399; margin-right:5px"></i> 2026年01月报告</td>
+                                <td>35</td>
+                                <td>8</td>
+                                <td>2026-01-31</td>
+                                <td><span class="el-tag success">主库已归档</span></td>
+                                <td>
+                                    <a href="javascript:void(0)" onclick="showDetail('2026年01月')" style="color:var(--primary);margin-right:10px"><i class="fa-solid fa-eye"></i> 详情</a> 
+                                    <a href="#" style="color:#909399;margin-right:10px"><i class="fa-solid fa-download"></i> 下载 PDF</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- 视图 B: 长文报告页面 -->
+            <div id="view-detail" class="view-container">
+                <div style="margin-bottom:15px; display:flex; justify-content:space-between;">
+                    <button class="btn" style="width:100px" onclick="showList()"><i class="fa-solid fa-arrow-left"></i> 返回列表</button>
+                    <div>
+                        <button class="btn" onclick="alert('报告已开始转码 PDF 请稍候')"><i class="fa-solid fa-file-pdf"></i> 导出为PDF</button>
+                        <button class="btn" style="margin-left:10px"><i class="fa-solid fa-print"></i> 打印该报告</button>
+                        <button class="btn btn-primary" style="margin-left:10px"><i class="fa-solid fa-paper-plane"></i> 全局邮件分发</button>
+                    </div>
+                </div>
+
+                <div class="report-page">
+                    <div class="rp-header">
+                        <div class="rp-title">泉州发展集团股权监管月度报告</div>
+                        <div class="rp-subtitle">报告周期：<span id="rp-month-label" style="font-weight:bold;color:#ed1941">2026年4月</span> &nbsp;&nbsp;|&nbsp;&nbsp; 系统自动生成 &nbsp;&nbsp;|&nbsp;&nbsp; 内部机密资料</div>
+                    </div>
+                    
+                    <div class="rp-section">
+                        <div class="rp-section-title">一、 本月核心指标综述</div>
+                        <div class="rp-summary-grid">
+                            <div class="rp-summary-item">
+                                <div class="num">271</div>
+                                <div class="label">在册监管企业总数</div>
+                            </div>
+                            <div class="rp-summary-item">
+                                <div class="num">45</div>
+                                <div class="label">本期股权/信息变更量</div>
+                            </div>
+                            <div class="rp-summary-item">
+                                <div class="num danger">15</div>
+                                <div class="label">新触发严重风控预警</div>
+                            </div>
+                            <div class="rp-summary-item">
+                                <div class="num danger">5</div>
+                                <div class="label">高危合规异常企业数</div>
+                            </div>
+                        </div>
+                    </div>
+    
+                    <div class="rp-section">
+                        <div class="rp-section-title">二、 重大L1/L2级事件警报清单</div>
+                        <table class="data-table" style="border: 1px solid #ebeef5;">
+                            <thead>
+                                <tr>
+                                    <th style="width:50px">序号</th>
+                                    <th style="width:80px">评级</th>
+                                    <th style="width:180px">重点观察标的</th>
+                                    <th>自动预警溯源摘要</th>
+                                    <th style="width:80px">状态追踪</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td><span class="el-tag danger">L1 紧急</span></td>
+                                    <td>泉州市商业保理有限责任公司</td>
+                                    <td>林某某持股15%已退出，出现非集团体系内人员突发入股的情况</td>
+                                    <td>待核查</td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td><span class="el-tag danger">L1 紧急</span></td>
+                                    <td>泉州市创新投资发展合伙企业</td>
+                                    <td>出现疑似关联方"某某投资公司"突然大额入伙，持股比例陡升至25%</td>
+                                    <td>待核查</td>
+                                </tr>
+                                <tr>
+                                    <td>3</td>
+                                    <td><span class="el-tag warning" style="color:var(--warning);border-color:#faecd8;background:#fdf6ec">L2 重要</span></td>
+                                    <td>泉州市产业投资发展有限公司</td>
+                                    <td>泉州发展集团的绝对控股比例由60%降至45%，可能有丧失控制权风险</td>
+                                    <td>法务处理中</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+    
+                    <div class="rp-section">
+                        <div class="rp-section-title">三、 控制权异动拓扑及趋势侧写</div>
+                        <div class="chart-row">
+                            <div class="chart-box" id="pieChart"></div>
+                            <div class="chart-box" id="lineChart"></div>
+                        </div>
+                    </div>
+    
+                    <div class="rp-section" style="margin-bottom:0;">
+                        <div class="rp-section-title">四、 大池体系边界流动备忘录 (出/入)</div>
+                        <div style="font-weight:bold; margin-bottom:10px; color:#67c23a"><i class="fa-solid fa-arrow-right-to-bracket"></i> 本周期纳入管辖企业 (新增 2家)</div>
+                        <div class="rp-list" style="margin-bottom:20px;">
+                            <div class="rp-list-item">
+                                <span style="font-weight:bold">1. 泉州市创新投资发展合伙企业(有限合伙)</span>
+                                <span style="margin-left:auto; color:#666">泉州发展集团 绝对控股 (99.75%)</span>
+                            </div>
+                            <div class="rp-list-item">
+                                <span style="font-weight:bold">2. 前海涌泉南翼股权投资基金</span>
+                                <span style="margin-left:auto; color:#666">合伙企业名义 参股投资 (8.00%)</span>
+                            </div>
+                        </div>
+                        
+                        <div style="font-weight:bold; margin-bottom:10px; color:#e6a23c"><i class="fa-solid fa-arrow-right-from-bracket"></i> 本周期剥离/注销企业 (共 0家)</div>
+                        <div class="rp-list-item out" style="justify-content:center; color:#909399">
+                            本月审计未发现退出或清算核销的集团子公司
+                        </div>
+                    </div>
+                </div>
+            </div>  
+        </div>
+    </div>
+
+    <script>
+        // Init ECharts
+        const pieChart = echarts.init(document.getElementById('pieChart'));
+        pieChart.setOption({
+            title: { text: '本月变更类型分布', left: 'center', textStyle: {fontSize: 14} },
+            tooltip: { trigger: 'item' },
+            legend: { bottom: '5%', left: 'center' },
+            color: ['#409EFF', '#F56C6C', '#E6A23C', '#67C23A', '#909399', '#9c27b0'],
+            series: [{
+                name: '变更类型',
+                type: 'pie',
+                radius: ['40%', '70%'],
+                avoidLabelOverlap: false,
+                itemStyle: { borderRadius: 10, borderColor: '#fff', borderWidth: 2 },
+                label: { show: false, position: 'center' },
+                emphasis: { label: { show: true, fontSize: 16, fontWeight: 'bold' } },
+                labelLine: { show: false },
+                data: [
+                    { value: 8, name: '股权类' },
+                    { value: 12, name: '资本类' },
+                    { value: 6, name: '法人变更' },
+                    { value: 7, name: '经营范围' },
+                    { value: 5, name: '高管变更' },
+                    { value: 7, name: '其他' }
+                ]
+            }]
+        });
+
+        const lineChart = echarts.init(document.getElementById('lineChart'));
+        lineChart.setOption({
+            title: { text: '近6月变更与预警趋势', left: 'center', textStyle: {fontSize: 14} },
+            tooltip: { trigger: 'axis' },
+            legend: { bottom: '5%', left: 'center' },
+            grid: { left: '3%', right: '4%', bottom: '15%', containLabel: true },
+            xAxis: { type: 'category', boundaryGap: false, data: ['11月', '12月', '1月', '2月', '3月', '4月'] },
+            yAxis: [
+                { type: 'value', name: '次数' }
+            ],
+            series: [
+                {
+                    name: '总变更数',
+                    type: 'line',
+                    data: [28, 35, 35, 42, 38, 45],
+                    itemStyle: { color: '#409EFF' },
+                    smooth: true
+                },
+                {
+                    name: '预警事件',
+                    type: 'line',
+                    data: [5, 8, 8, 12, 10, 15],
+                    itemStyle: { color: '#F56C6C' },
+                    areaStyle: { color: new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'rgba(245,108,108,0.3)'},{offset:1,color:'rgba(245,108,108,0)'}]) },
+                    smooth: true
+                }
+            ]
+        });
+
+        window.addEventListener('resize', function() {
+            pieChart.resize();
+            lineChart.resize();
+        });
+        
+        // Navigation toggle scripts
+        function showDetail(month) {
+            document.getElementById('view-list').classList.remove('active');
+            document.getElementById('view-detail').classList.add('active');
+            document.getElementById('rp-month-label').innerText = month;
+            
+            // Re-render ECharts size exactly 100ms after container displays to prevent zero-height collapse
+            setTimeout(() => {
+                pieChart.resize();
+                lineChart.resize();
+            }, 100);
+        }
+        
+        function showList() {
+            document.getElementById('view-detail').classList.remove('active');
+            document.getElementById('view-list').classList.add('active');
+        }
+    </script>
+</body>
+</html>

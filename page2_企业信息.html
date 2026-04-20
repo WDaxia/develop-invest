@@ -1,0 +1,394 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>企业信息同步中心 - 泉州发展集团股权监管平台</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --sidebar-bg: #2b2f3a;
+            --sidebar-text: #bfcbd9;
+            --primary: #409EFF;
+            --danger: #F56C6C;
+            --warning: #E6A23C;
+            --success: #67C23A;
+            --info: #909399;
+            --body-bg: #f2f3f8;
+            --text-main: #333;
+            --text-regular: #606266;
+            --text-secondary: #909399;
+            --border: #ebeef5;
+        }
+        body { display: flex; height: 100vh; overflow: hidden; background: var(--body-bg); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        a { text-decoration: none; color: inherit; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; } ::-webkit-scrollbar-thumb { background: #c0c4cc; border-radius: 3px; }
+        .sidebar { width: 220px; background: var(--sidebar-bg); height: 100%; flex-shrink: 0; overflow-y: auto; }
+        .sidebar-logo { height: 60px; display: flex; align-items: center; padding: 0 20px; border-bottom: 1px solid #1f2229; }
+        .sidebar-logo .logo-icon { background: #e6a23c; color: #fff; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 18px; border-radius: 4px; margin-right: 10px; }
+        .sidebar-logo span { color: #fff; font-size: 15px; font-weight: bold; letter-spacing: 1px; }
+        .menu-item { padding: 14px 20px; color: var(--sidebar-text); display: flex; align-items: center; cursor: pointer; font-size: 14px; transition: background .2s; }
+        .menu-item.sub { padding-left: 45px; background: #1f2229; }
+        .menu-item i.icon { margin-right: 12px; width: 16px; text-align: center; font-size: 15px; }
+        .menu-item i.arrow { margin-left: auto; font-size: 12px; }
+        .menu-item:hover { background: #263445; }
+        .menu-item.active { background: #eaf3ff; color: var(--primary); border-left: 4px solid var(--primary); }
+        .menu-item.active i { color: var(--primary); }
+        .menu-item.open { background: #263445; }
+        .main-wrapper { flex: 1; display: flex; flex-direction: column; min-width: 0; height: 100%; }
+        .header { height: 50px; background: #fff; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; flex-shrink: 0; }
+        .header-left { display: flex; align-items: center; gap: 15px; }
+        .header-right { display: flex; align-items: center; gap: 15px; }
+        .bi-btn { border: 1px solid #e6a23c; color: #e6a23c; background: transparent; padding: 4px 14px; border-radius: 15px; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+        .user-info { display: flex; align-items: center; gap: 8px; font-size: 12px; border-left: 1px solid #eee; padding-left: 15px; }
+        .avatar { width: 28px; height: 28px; background: #e0e0e0; border-radius: 4px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+        .tags-view { height: 34px; background: #fff; border-bottom: 1px solid #d8dce5; box-shadow: 0 1px 3px rgba(0,0,0,.05); display: flex; align-items: center; padding: 0 15px; gap: 8px; flex-shrink: 0; }
+        .tag { display: inline-flex; align-items: center; height: 26px; border: 1px solid #d8dce5; color: #495060; background: #fff; padding: 0 8px; font-size: 12px; border-radius: 2px; cursor: pointer; gap: 4px; }
+        .tag.active { background-color: #409EFF; color: #fff; border-color: #409EFF; }
+        .tag.active::before { content: ''; background: #fff; display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 4px; }
+        .app-main { padding: 15px 20px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; }
+        .card { background: #fff; border-radius: 4px; border: 1px solid var(--border); }
+        .btn { border: 1px solid #dcdfe6; height: 32px; padding: 0 14px; border-radius: 4px; background: #fff; cursor: pointer; font-size: 13px; transition: all .2s; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+        .btn:hover { color: var(--primary); border-color: #c6e2ff; background: #ecf5ff; }
+        .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .btn-primary:hover { background: #66b1ff; border-color: #66b1ff; color: #fff; }
+        .btn-success { background: var(--success); color: #fff; border-color: var(--success); }
+        .btn-warning { background: var(--warning); color: #fff; border-color: var(--warning); }
+        .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+        .btn-sm { height: 28px; padding: 0 10px; font-size: 12px; }
+        .form-control { border: 1px solid #dcdfe6; height: 32px; padding: 0 10px; border-radius: 4px; outline: none; font-size: 13px; color: #606266; }
+        .form-control:focus { border-color: var(--primary); }
+        .stat-banner { display: flex; gap: 15px; }
+        .stat-card { flex: 1; background: #fff; border-radius: 10px; padding: 20px; display: flex; align-items: center; position: relative; overflow: hidden; border: 1px solid #ebeef5; box-shadow: 0 4px 20px rgba(0,0,0,0.03); transition: all 0.3s; cursor: pointer; }
+        .stat-card:hover { transform: translateY(-4px); box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+        .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; opacity: 0; transition: opacity .3s; }
+        .stat-card:hover::before { opacity: 1; }
+        .stat-icon-wrapper { flex-shrink: 0; width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; margin-right: 16px; }
+        .stat-info { flex: 1; }
+        .stat-info .st { font-size: 13px; color: var(--text-secondary); margin-bottom: 6px; font-weight: 500; }
+        .stat-info .sv { font-size: 28px; font-weight: bold; line-height: 1; }
+        .stat-card.primary .stat-icon-wrapper { background: linear-gradient(135deg, #ecf5ff, #d9ecff); color: #409eff; }
+        .stat-card.primary:hover::before { background: linear-gradient(90deg, #409eff, #66b1ff); }
+        .stat-card.success .stat-icon-wrapper { background: linear-gradient(135deg, #f0f9eb, #e1f3d8); color: #67c23a; }
+        .stat-card.success:hover::before { background: linear-gradient(90deg, #67c23a, #95d475); }
+        .stat-card.warning .stat-icon-wrapper { background: linear-gradient(135deg, #fdf6ec, #faecd8); color: #e6a23c; }
+        .stat-card.warning:hover::before { background: linear-gradient(90deg, #e6a23c, #f3d19e); }
+        .stat-card.danger .stat-icon-wrapper { background: linear-gradient(135deg, #fef0f0, #fde2e2); color: #f56c6c; }
+        .stat-card.danger:hover::before { background: linear-gradient(90deg, #f56c6c, #fbc4c4); }
+        
+        .filter-bar { padding: 15px 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; border-bottom: 1px solid var(--border); }
+        .data-table-wrapper { width: 100%; overflow-x: auto; }
+        .data-table { width: 100%; border-collapse: collapse; min-width: 1200px; }
+        .data-table th { background: #fafafa; padding: 12px 16px; font-size: 13px; color: #909399; text-align: left; border-bottom: 1px solid #ebeef5; font-weight: 600; white-space: nowrap; }
+        .data-table td { padding: 12px 16px; font-size: 13px; color: #606266; border-bottom: 1px solid #f5f5f5; }
+        .data-table tr:hover td { background: #f5f7fa; }
+        .pagination { padding: 12px 20px; display: flex; align-items: center; justify-content: flex-end; gap: 10px; font-size: 13px; color: #606266; border-top: 1px solid var(--border); }
+        .page-btn { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border: 1px solid #dcdfe6; border-radius: 3px; background: #fff; cursor: pointer; font-size: 12px; }
+        .page-btn.active { background: #409eff; color: #fff; border-color: #409eff; }
+        .el-tag { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+        .el-tag.danger { background: #fef0f0; color: #f56c6c; border: 1px solid #fde2e2; }
+        .el-tag.warning { background: #fdf6ec; color: #e6a23c; border: 1px solid #faecd8; }
+        .el-tag.success { background: #f0f9eb; color: #67c23a; border: 1px solid #e1f3d8; }
+        .el-tag.info { background: #f4f4f5; color: #909399; border: 1px solid #e9e9eb; }
+        .el-tag.primary { background: #ecf5ff; color: #409eff; border: 1px solid #d9ecff; }
+        .text-link { color: var(--primary); cursor: pointer; text-decoration: none; font-weight: bold; }
+        .text-link:hover { text-decoration: underline; }
+        
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; display: none; align-items: center; justify-content: center; }
+        .modal { width: 500px; background: #fff; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); overflow: hidden; display: flex; flex-direction: column; }
+        .modal-header { padding: 15px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 16px; }
+        .modal-close { cursor: pointer; color: #909399; font-size: 16px; }
+        .modal-close:hover { color: #333; }
+        .modal-body { padding: 20px; flex: 1; }
+        .modal-footer { padding: 15px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; background: #fafafa; }
+        .alert-blue { background: #ecf5ff; color: #409eff; padding: 10px 15px; border-radius: 4px; font-size: 13px; margin-bottom: 15px; border: 1px solid #d9ecff; }
+        .search-group { display: flex; gap: 10px; margin-bottom: 20px; }
+        .search-group input { flex: 1; }
+        .search-group .btn-gradient { background: linear-gradient(135deg, #409eff, #66b1ff); color: #fff; border: none; }
+        .sync-result { display: none; padding: 15px; border-radius: 4px; font-size: 13px; border: 1px solid #e1f3d8; background: #f0f9eb; }
+        .sync-result p { margin-bottom: 5px; color: #606266; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon">Z</div>
+            <span>泉州发展集团</span>
+        </div>
+        <div class="menu-item open">
+            <i class="fa-solid fa-landmark icon"></i> 股权监管平台
+            <i class="fa-solid fa-angle-down arrow"></i>
+        </div>
+        <a href="index.html" class="menu-item sub">
+            <i class="fa-solid fa-sitemap icon"></i> 权属企业总览
+        </a>
+        <a href="page2_企业信息.html" class="menu-item sub active">
+            <i class="fa-solid fa-building icon"></i> 企业信息同步
+        </a>
+        <a href="page3_股权监控.html" class="menu-item sub">
+            <i class="fa-solid fa-chart-line icon"></i> 股权变动监控
+        </a>
+        <a href="page4_智能预警.html" class="menu-item sub">
+            <i class="fa-solid fa-bell icon"></i> 智能预警系统
+        </a>
+        <a href="page5_股权穿透.html" class="menu-item sub">
+            <i class="fa-solid fa-project-diagram icon"></i> 股权穿透可视化
+        </a>
+        <a href="page6_合规扫描.html" class="menu-item sub">
+            <i class="fa-solid fa-shield-halved icon"></i> 合规风险扫描
+        </a>
+        <a href="page7_月度报告.html" class="menu-item sub">
+            <i class="fa-solid fa-file-lines icon"></i> 月度报告中心
+        </a>
+    </div>
+
+    <div class="main-wrapper">
+        <div class="header">
+            <div class="header-left">
+                <span style="font-size:13px;color:#606266">
+                    <i class="fa-solid fa-angle-right" style="margin:0 8px;color:#ccc"></i> 
+                    股权监管平台 
+                    <i class="fa-solid fa-angle-right" style="margin:0 8px;color:#ccc"></i> 
+                    <b>企业信息同步中心</b>
+                </span>
+            </div>
+            <div class="header-right">
+                <button class="bi-btn">
+                    <i class="fa-solid fa-chart-pie"></i> 进入BI驾驶舱
+                </button>
+                <div class="user-info">
+                    <div class="avatar">
+                        <i class="fa-solid fa-user" style="padding:6px;color:#aaa"></i>
+                    </div>
+                    <div>
+                        <div style="font-weight:600;color:#333">系统管理员</div>
+                        <div style="color:#aaa;font-size:10px">泉州发展集团投资部</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tags-view">
+            <span class="tag"><i class="fa-solid fa-house" style="font-size:10px"></i> 首页</span>
+            <span class="tag active">企业信息同步中心</span>
+        </div>
+
+        <div class="app-main">
+            <div class="stat-banner">
+                <div class="stat-card primary">
+                    <div class="stat-icon-wrapper"><i class="fa-solid fa-building"></i></div>
+                    <div class="stat-info">
+                        <div class="st">权属企业总数</div>
+                        <div class="sv">271</div>
+                    </div>
+                </div>
+                <div class="stat-card success">
+                    <div class="stat-icon-wrapper"><i class="fa-solid fa-check-circle"></i></div>
+                    <div class="stat-info">
+                        <div class="st">已同步</div>
+                        <div class="sv">265</div>
+                    </div>
+                </div>
+                <div class="stat-card warning">
+                    <div class="stat-icon-wrapper"><i class="fa-solid fa-clock"></i></div>
+                    <div class="stat-info">
+                        <div class="st">待同步</div>
+                        <div class="sv">6</div>
+                    </div>
+                </div>
+                <div class="stat-card danger">
+                    <div class="stat-icon-wrapper"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                    <div class="stat-info">
+                        <div class="st">信息异常</div>
+                        <div class="sv">3</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="filter-bar">
+                    <select class="form-control" style="width:180px">
+                        <option>选择所属企业...</option>
+                        <option>泉州发展集团有限公司</option>
+                        <option>&nbsp;&nbsp;├─ 泉州国贸集团</option>
+                        <option>&nbsp;&nbsp;└─ 泉州市国投公司</option>
+                    </select>
+                    <input type="text" class="form-control" placeholder="搜索企业名称/信用代码" style="width:200px">
+                    <select class="form-control" style="width:120px">
+                        <option>企业层级</option>
+                        <option>一级</option>
+                        <option>二级</option>
+                        <option>三级</option>
+                        <option>四级</option>
+                    </select>
+                    <select class="form-control" style="width:120px">
+                        <option>同步状态</option>
+                        <option>已同步</option>
+                        <option>待同步</option>
+                        <option>异常</option>
+                    </select>
+                    <select class="form-control" style="width:120px">
+                        <option>持股性质</option>
+                        <option>全资</option>
+                        <option>控股</option>
+                        <option>参股</option>
+                    </select>
+                    <button class="btn btn-primary"><i class="fa-solid fa-search"></i> 查询</button>
+                    <button class="btn"><i class="fa-solid fa-rotate-right"></i> 重置</button>
+                </div>
+                
+                <div class="filter-bar" style="background: #fafafa; border-bottom: none; padding-top: 10px;">
+                    <button class="btn btn-primary" onclick="showModal()"><i class="fa-solid fa-plus"></i> 新增企业</button>
+                    <button class="btn"><i class="fa-solid fa-rotate-refresh"></i> 批量同步</button>
+                    <button class="btn"><i class="fa-solid fa-download"></i> 数据导出</button>
+                    <span style="margin-left:auto; font-size: 13px; color: #909399;">共 271 条数据</span>
+                </div>
+
+                <div class="data-table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 40px;"><input type="checkbox"></th>
+                                <th style="width: 50px;">序号</th>
+                                <th style="width: 200px;">企业名称</th>
+                                <th style="width: 150px;">上级单位</th>
+                                <th style="width: 80px;">层级</th>
+                                <th style="width: 80px;">持股比例</th>
+                                <th style="width: 80px;">持股性质</th>
+                                <th style="width: 90px;">同步状态</th>
+                                <th style="width: 170px;">统一信用代码</th>
+                                <th style="width: 80px;">法定代表人</th>
+                                <th style="width: 100px;">注册资本</th>
+                                <th style="width: 100px;">最近同步时间</th>
+                                <th style="width: 120px;">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <!-- JS generate -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="pagination">
+                    <span>共 271 条</span>
+                    <select class="form-control" style="height: 28px; width: 80px;">
+                        <option>10条/页</option>
+                    </select>
+                    <div class="page-btn"><i class="fa-solid fa-angle-left"></i></div>
+                    <div class="page-btn active">1</div>
+                    <div class="page-btn">2</div>
+                    <div class="page-btn">3</div>
+                    <span>...</span>
+                    <div class="page-btn">28</div>
+                    <div class="page-btn"><i class="fa-solid fa-angle-right"></i></div>
+                    <span style="margin-left: 10px;">前往</span>
+                    <input type="text" class="form-control" style="width: 40px; height: 28px; padding:0; text-align:center;" value="1">
+                    <span>页</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="addModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div><i class="fa-solid fa-building-circle-check" style="color:var(--primary);margin-right:8px"></i>新增权属企业</div>
+                <div class="modal-close" onclick="hideModal()"><i class="fa-solid fa-xmark"></i></div>
+            </div>
+            <div class="modal-body">
+                <div class="alert-blue">
+                    <i class="fa-solid fa-circle-info"></i> 请输入企业统一社会信用代码或企业全称，系统将自动从企查查获取工商信息。
+                </div>
+                <div class="search-group">
+                    <div style="position:relative; flex:1">
+                        <i class="fa-solid fa-magnifying-glass" style="position:absolute;left:10px;top:10px;color:#c0c4cc"></i>
+                        <input type="text" class="form-control" id="searchKeyword" placeholder="输入18位统一社会信用代码或完整企业名称..." style="padding-left:30px;width:100%;height:36px">
+                    </div>
+                    <button class="btn btn-gradient" style="height:36px;padding:0 20px" onclick="doSearch()">获取信息</button>
+                </div>
+                <div class="sync-result" id="syncResult">
+                    <div style="display:flex;align-items:center;gap:10px;margin-bottom:15px;color:#67c23a;font-weight:bold;font-size:14px">
+                        <i class="fa-solid fa-circle-check" style="font-size:18px"></i> 信息获取成功！
+                    </div>
+                    <div style="background:#fff;padding:10px;border-radius:4px;border:1px solid #ebeef5">
+                        <p><strong>企业名称：</strong> 泉州市某某创新科技有限公司</p>
+                        <p><strong>信用代码：</strong> 91350500MA3XXXXXXX</p>
+                        <p><strong>法定代表人：</strong> 张三</p>
+                        <p><strong>注册资本：</strong> 5000万元人民币</p>
+                        <p><strong>成立日期：</strong> 2025-10-12</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="hideModal()">取消</button>
+                <button class="btn btn-primary" onclick="hideModal()">确认添加</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="data.js?v=2"></script>
+    <script>
+        const enterprises = window.globalEnterprises;
+
+        function getLevelTag(level) {
+            const map = { '一级': 'primary', '二级': 'success', '三级': '', '四级': 'info' };
+            const cls = map[level] || '';
+            return `<span class="el-tag ${cls}" ${!cls ? 'style="background:#f2f0f9;color:#7e57c2;border:1px solid #e1d8f5"' : ''}>${level}</span>`;
+        }
+
+        function getNatureTag(nature) {
+            const map = { '全资': 'primary', '控股': 'warning', '参股': '' };
+            const cls = map[nature] || '';
+            return `<span class="el-tag ${cls}" ${!cls ? 'style="background:#f2f0f9;color:#7e57c2;border:1px solid #e1d8f5"' : ''}>${nature}</span>`;
+        }
+
+        function getSyncStatus(status) {
+            if (status === 'synced') return `<span class="el-tag success"><i class="fa-solid fa-circle-check" style="margin-right:4px"></i>已同步</span>`;
+            if (status === 'pending') return `<span class="el-tag warning"><i class="fa-solid fa-clock" style="margin-right:4px"></i>待同步</span>`;
+            if (status === 'error') return `<span class="el-tag danger"><i class="fa-solid fa-triangle-exclamation" style="margin-right:4px"></i> 异 常 </span>`;
+        }
+
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = enterprises.map((item, index) => `
+            <tr>
+                <td><input type="checkbox"></td>
+                <td>${index + 1}</td>
+                <td><a href="page5_股权穿透.html?company=${encodeURIComponent(item.name)}" class="text-link">${item.name}</a></td>
+                <td>${item.parent}</td>
+                <td>${getLevelTag(item.level)}</td>
+                <td>${item.percent}</td>
+                <td>${getNatureTag(item.nature)}</td>
+                <td>${getSyncStatus(item.syncStatus)}</td>
+                <td style="font-family: monospace;">${item.creditCode}</td>
+                <td>${item.legalPerson}</td>
+                <td>${item.capital}</td>
+                <td>${item.lastSync}</td>
+                <td>
+                    <button class="btn btn-sm" style="color:var(--primary);border:none;padding:0 5px"><i class="fa-solid fa-rotate"></i> 同步</button>
+                    <button class="btn btn-sm" style="color:var(--primary);border:none;padding:0 5px" onclick="location.href='page3_股权监控.html'"><i class="fa-solid fa-file-invoice"></i> 变动</button>
+                </td>
+            </tr>
+        `).join('');
+
+        const modal = document.getElementById('addModal');
+        function showModal() {
+            document.getElementById('searchKeyword').value = '';
+            document.getElementById('syncResult').style.display = 'none';
+            modal.style.display = 'flex';
+        }
+        function hideModal() {
+            modal.style.display = 'none';
+        }
+        function doSearch() {
+            const btn = document.querySelector('.btn-gradient');
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> 查询中...';
+            setTimeout(() => {
+                btn.innerHTML = '获取信息';
+                document.getElementById('syncResult').style.display = 'block';
+            }, 800);
+        }
+    </script>
+</body>
+</html>
